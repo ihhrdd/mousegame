@@ -1,90 +1,145 @@
 <!doctype html>
-<html lang="zh-Hant">
+<html lang="zh-HK">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#203c32">
+<meta name="theme-color" content="#193b30">
+<meta name="description" content="操控小老鼠穿過立體花園迷宮，收集芝士再回家。支援第一人稱、第三人稱及手機搖桿。">
 <title>芝士探險隊 3D</title>
-<style>
-:root { color-scheme:dark; --cream:#fff8e7; --muted:#b9c8b4; --yellow:#ffd66e; --glass:rgba(24,43,34,.88); }
-* { box-sizing:border-box; }
-body { margin:0; background:#203c32; color:var(--cream); font-family:Nunito,"Microsoft JhengHei",system-ui,sans-serif; overflow:hidden; }
-button,select { font:inherit; cursor:pointer; }
-button { border:1px solid #ffffff25; color:var(--cream); background:#ffffff0d; border-radius:12px; padding:11px 15px; }
-button:hover { background:#ffffff20; }
-button:focus-visible,select:focus-visible { outline:3px solid var(--yellow); outline-offset:3px; }
-button:disabled { opacity:.4; cursor:default; }
-#scene { width:100vw; height:100vh; height:100dvh; display:block; touch-action:none; }
-.top { position:fixed; inset:max(22px,env(safe-area-inset-top)) 24px auto; display:flex; gap:15px; align-items:flex-start; justify-content:space-between; pointer-events:none; }
-.glass { background:var(--glass); border:1px solid #ffffff20; box-shadow:0 10px 35px #16281d22; backdrop-filter:blur(14px); }
-.mission { border-radius:20px; padding:20px 24px; min-width:250px; }
-.brand { font-weight:800; font-size:16px; letter-spacing:1px; }
-.brand em { color:var(--yellow); font-size:11px; font-style:normal; margin-left:7px; }
-.mission-row { display:flex; gap:27px; align-items:center; margin-top:17px; }
-.count { font-size:29px; font-weight:800; font-variant-numeric:tabular-nums; }
-.count small { color:var(--muted); font-size:15px; font-weight:500; }
-.cheese-icon { font-size:29px; margin-right:9px; }
-.time { font-size:17px; font-variant-numeric:tabular-nums; }
-.caption { display:block; color:var(--muted); font-size:10px; margin-bottom:4px; }
-#goal { color:var(--muted); font-size:11px; margin:13px 0 0; }
-.top-actions { pointer-events:auto; display:flex; gap:8px; margin-left:auto; }
-.top-actions button { background:var(--glass); padding:11px 14px; font-size:12px; backdrop-filter:blur(10px); }
-.map-card { pointer-events:auto; width:208px; padding:13px; border-radius:18px; flex-shrink:0; }
-.map-title { display:flex; align-items:center; justify-content:space-between; margin-bottom:10px; font-size:11px; }
-.map-title button { border:0; padding:1px 4px; color:var(--muted); font-size:11px; }
-#map { width:100%; aspect-ratio:1; display:block; background:#eae6d2; border-radius:8px; }
-.map-legend { font-size:9px; color:var(--muted); display:flex; justify-content:space-between; margin-top:9px; }
-.map-legend b { color:var(--yellow); }.map-legend i { color:#91dcf6; font-style:normal; }
-.map-card.collapsed { width:136px; }.map-card.collapsed #map,.map-card.collapsed .map-legend { display:none; }.map-card.collapsed .map-title { margin:0; }
-.map-card.expanded { position:fixed; width:min(70vh,85vw); right:24px; top:85px; }
-.bottom { position:fixed; bottom:max(24px,env(safe-area-inset-bottom)); left:50%; transform:translateX(-50%); display:flex; gap:9px; align-items:center; pointer-events:auto; }
-.keys { color:#f6f1df; border-radius:14px; padding:13px 20px; font-size:11px; white-space:nowrap; }
-kbd { font-family:inherit; color:var(--yellow); font-weight:700; margin-right:4px; }
-.bottom button { background:var(--glass); white-space:nowrap; font-size:12px; }
-#toast { position:fixed; left:50%; top:26%; transform:translate(-50%,-10px); opacity:0; background:#203629ed; padding:13px 22px; border:1px solid #ffe2a244; border-radius:14px; color:var(--yellow); pointer-events:none; transition:.2s; font-size:14px; text-align:center; max-width:85vw; }
-#toast.visible { opacity:1; transform:translate(-50%,0); }
-#reticle { position:fixed; top:50%; left:50%; width:5px; height:5px; border-radius:50%; background:#ffffffc9; box-shadow:0 0 5px #24382b; display:none; pointer-events:none; }
-.veil { position:fixed; inset:0; display:grid; place-items:center; padding:20px; background:#15291c50; backdrop-filter:blur(6px); z-index:10; }
-.panel { width:min(460px,100%); padding:36px; border-radius:27px; background:#f9f5e8; color:#263e2e; box-shadow:0 24px 100px #11261844; max-height:92dvh; overflow:auto; }
-.panel-icon { font-size:44px; }
-.panel h1 { font-size:35px; letter-spacing:-1.5px; margin:13px 0 10px; line-height:1.25; }
-.panel p { font-size:13px; color:#6b7966; line-height:1.85; }
-.panel .lead { font-size:14px; }
-.controls-guide { display:grid; grid-template-columns:1fr 1fr; gap:10px; padding:16px 0 20px; }
-.controls-guide>div { background:#e9ecdd; padding:12px; border-radius:12px; font-size:12px; line-height:1.9; }
-.controls-guide span { display:block; font-size:10px; color:#78846d; }
-.panel label { display:block; font-size:12px; margin-bottom:8px; font-weight:700; }
-.panel select { width:100%; border:1px solid #d8dfce; background:#fffdf5; color:#314830; padding:12px; border-radius:10px; margin-bottom:18px; }
-.primary { background:#436e44; border:0; color:#fff8e7; width:100%; padding:15px; border-radius:12px; font-weight:700; }
-.primary:hover { background:#365d37; }
-.panel .secondary { color:#5c6b56; width:100%; margin-top:11px; border:1px solid #d8dfce; background:transparent; }
-.panel .secondary:hover { background:#e9ecdd; }
-.panel .fine { font-size:10px; margin-bottom:0; text-align:center; }
-.hidden { display:none!important; }
-.touch-controls { display:none; position:fixed; bottom:max(24px,env(safe-area-inset-bottom)); left:24px; right:24px; justify-content:space-between; align-items:flex-end; pointer-events:none; }
-#joystick { width:116px; height:116px; border-radius:50%; background:#1d342f55; border:1px solid #fff7; position:relative; touch-action:none; pointer-events:auto; }
-#stick { width:49px; height:49px; background:#fffbdfa8; border:1px solid white; border-radius:50%; position:absolute; top:33px; left:33px; pointer-events:none; }
-.touch-look { color:#fff9; font-size:11px; padding:10px; text-shadow:0 1px 4px #0008; }
-@media(pointer:coarse) { .touch-controls { display:flex; }.keys { display:none; }.bottom { bottom:max(29px,env(safe-area-inset-bottom)); }.bottom button { padding:10px; font-size:10px; } }
-@media(max-width:700px) { .top { inset:max(12px,env(safe-area-inset-top)) 12px auto; flex-wrap:wrap; gap:8px; }.mission { min-width:0; padding:13px 14px; border-radius:15px; }.brand { font-size:12px; }.brand em { font-size:9px; }.mission-row { gap:14px; margin-top:10px; }.count { font-size:22px; }.count small { font-size:12px; }.cheese-icon { font-size:21px; margin-right:5px; }.time { font-size:13px; }#goal { font-size:9px; margin-top:8px; max-width:175px; }.map-card { width:143px; padding:9px; border-radius:14px; }.map-legend { font-size:8px; }.map-title { font-size:10px; }.top-actions { position:fixed; top:auto; bottom:max(164px,calc(env(safe-area-inset-bottom) + 140px)); right:16px; flex-direction:column; }.top-actions button { font-size:11px; padding:10px; }.keys { display:none; }.panel { padding:26px; }.panel h1 { font-size:29px; }.panel-icon { font-size:35px; }.map-card.expanded { right:12px; top:15px; z-index:5; width:min(85vw,70vh); }.bottom { bottom:max(17px,env(safe-area-inset-bottom)); gap:5px; }.bottom button { padding:10px; font-size:10px; }.touch-controls { left:18px; right:12px; bottom:63px; }#joystick { width:100px; height:100px; }#stick { left:25px; top:25px; }.touch-look { max-width:90px; font-size:10px; } }
-@media(max-height:530px) { .panel { padding:20px 28px; }.panel-icon,.panel .fine { display:none; }.panel h1 { font-size:25px; margin-top:0; }.controls-guide { padding:4px 0 12px; }.panel p { margin:6px 0; }.map-card { width:135px; }.mission { padding:12px; }.mission-row { margin-top:6px; } }
-@media(prefers-reduced-motion:reduce) { * { transition:none!important; } }
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 90 90'%3E%3Ctext y='72' font-size='72'%3E🧀%3C/text%3E%3C/svg%3E">
+<style>:root {color-scheme:light;--ink:#20392f;--gold:#ffd36d;--muted:#627568;--paper:#faf7ed;--dark:rgba(24,51,41,.94);font-family:Nunito,"PingFang HK","Microsoft JhengHei",system-ui,sans-serif}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden}
+body{display:flex;flex-direction:column;background:#86a996;color:var(--ink);overscroll-behavior:none}
+button,select{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button{border:0}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible,select:focus-visible,canvas:focus-visible{outline:3px solid #e79c2f;outline-offset:3px}
+button:active:not(:disabled){transform:translateY(1px)}
+[hidden]{display:none!important}
+.defs{position:absolute;width:0;height:0;overflow:hidden}
+svg{display:block;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+header{min-height:65px;padding:8px max(env(safe-area-inset-right),3.3vw) 8px max(env(safe-area-inset-left),3.3vw);background:var(--paper);display:flex;align-items:center;justify-content:space-between;gap:12px;position:relative;z-index:2;box-shadow:0 1px 0 #1f392e12}
+.brand,nav,.view-btn,.brandmark,.mini-heading,.mini-heading>span,.readouts,.readouts>span,.level,.tally,.legend,.legend>span,.location,.difficulty,.key-strip,#hintBtn,.dialog-head{display:flex;align-items:center}
+.brand{gap:10px}.brandmark{justify-content:center;background:#294b39;width:40px;height:40px;border-radius:13px 13px 13px 4px}.brandmark svg{width:32px;height:32px;stroke:none}
+h1{font-size:19px;font-weight:850;letter-spacing:.05em;margin:0}.edition{font-family:ui-monospace,monospace;font-size:10px;letter-spacing:.06em;background:#e8ebdc;border:1px solid #d0d9be;padding:3px 6px;border-radius:6px;font-weight:700}
+nav{gap:8px}nav button,.close{height:38px;color:#294739;background:#eaece1;border:1px solid #d6decd;border-radius:10px}nav button:hover,.close:hover{background:#dce5d3}
+.view-btn{padding:0 12px;gap:7px;font-size:12px;font-weight:700}.view-btn svg{width:17px}.icon-btn{width:39px;position:relative;display:grid;place-items:center}.icon-btn svg{width:18px;height:18px}
+.muted:after{content:"";position:absolute;display:block;width:23px;height:2px;background:#344e40;transform:rotate(-45deg);box-shadow:0 1px #eaece1}
+kbd{font-family:ui-monospace,monospace;font-size:10px;border:1px solid #aebca5;padding:2px 5px;border-radius:4px;line-height:1.2}
+main{position:relative;flex:1;min-height:0;overflow:hidden;isolation:isolate}#scene{position:absolute;width:100%;height:100%;inset:0;display:block;touch-action:none;background:linear-gradient(#91c6cb,#d3e2bd 70%,#e4d5aa)}
+.shade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(0deg,#343c2638,transparent 22%,transparent 88%,#39584912)}
+.hud-top{position:absolute;inset:20px max(env(safe-area-inset-right),2.3vw) auto max(env(safe-area-inset-left),2.3vw);display:flex;align-items:flex-start;justify-content:space-between;gap:10px;pointer-events:none}
+.panel-dark{background:var(--dark);color:#fff9e7;border:1px solid #edf4d82e;box-shadow:0 5px 18px #213a3024}
+.mission{width:166px;padding:13px 16px 12px;border-radius:15px}.level{font-size:10px;font-weight:650;letter-spacing:.04em;color:#d4ddbe;gap:7px;white-space:nowrap}.level>i{width:6px;height:6px;border-radius:50%;background:#d4e58e}.sep,.key-strip>i{height:10px;width:1px;background:#8da58a70}
+.tally{gap:8px;margin:7px 0;line-height:1.2}.wedge{width:37px;height:34px;stroke:none}.tally strong{font-size:29px;color:var(--gold);font-weight:800}.tally span{color:#cad8c1;font-size:17px;font-weight:500}.tally span b{font-weight:600}
+.meter{height:4px;border-radius:4px;overflow:hidden;background:#4e6755}.meter>i{display:block;height:100%;width:0;background:var(--gold);transition:width .25s}
+.readouts{margin-top:8px;justify-content:space-between;font-size:10px;color:#c7d4c1;font-variant-numeric:tabular-nums}.readouts>span{gap:3px}.readouts b{font-weight:600}.readouts svg{width:12px;height:12px}
+.mini{width:clamp(142px,14vw,196px);border-radius:16px;padding:11px 12px 10px;pointer-events:auto}
+.mini:hover{border-color:#f5e0a6}.mini-heading{justify-content:space-between;font-weight:650;font-size:11px;gap:5px;margin-bottom:8px}.mini-heading>span{gap:6px}.mini-heading svg{width:14px;height:14px}
+#minimap,#largeMap{display:block;width:100%;height:auto;aspect-ratio:1;border-radius:6px;background:#f2ead3}.legend{font-size:9px;margin-top:7px;justify-content:space-between;gap:5px}.legend>span{gap:4px}.legend i{display:inline-block;width:7px;height:7px}.you{background:#dc6d4a;clip-path:polygon(50% 0,100% 100%,50% 77%,0 100%)}.food{background:#edb63a;border-radius:50%}.home{background:#6ab6c5;clip-path:polygon(50% 0,100% 42%,89% 42%,89% 100%,12% 100%,12% 42%,0 42%)}
+.paper,dialog{color:var(--ink);background:var(--paper);border:1px solid #ffffffb8;border-radius:18px;box-shadow:0 18px 50px #27362938}
+#welcome{position:absolute;left:max(2.3vw,env(safe-area-inset-left));bottom:max(3.2vh,env(safe-area-inset-bottom));width:clamp(280px,26vw,350px);padding:23px}
+.location{gap:6px;color:#5c7854;font-size:11px;font-weight:750;letter-spacing:.1em}.location svg{width:14px;height:14px}
+h2{font-size:clamp(24px,2.25vw,36px);line-height:1.3;margin:8px 0 10px;letter-spacing:-.035em}.paper h2 span{color:#547450}
+p{font-size:12px;line-height:1.65;margin:.5em 0 1em;color:#687463}
+.game-options{display:grid;grid-template-columns:1.3fr 1fr;gap:10px;border-top:1px solid #d8decf;padding-top:12px;margin:12px 0 15px}
+.game-options label{display:grid;gap:5px;min-width:0;font-size:12px;font-weight:700}
+.game-options select{width:100%;min-width:0;background:#edf0e3;border:1px solid #ccd7c2;border-radius:7px;padding:7px 3px;color:var(--ink);font-size:12px}
+#clockReadout.urgent{color:#ffbd9f;font-weight:750}.map-note{text-align:center;margin:10px 0 0;color:#4e6852}
+@media(max-width:640px),(max-height:520px){.game-options{margin:7px 0 9px;padding-top:7px}.game-options label{font-size:11px;gap:3px}.game-options select{padding:5px 2px}}
+.primary,.secondary{width:100%;border-radius:10px;padding:12px 15px;font-size:14px;font-weight:750}.primary{display:flex;align-items:center;justify-content:space-between;background:#ffcc60;color:#473a1e;box-shadow:0 2px 0 #d8a544}.primary:hover{background:#ffd67c}.primary span{font-size:19px;line-height:1}.secondary{background:#e8edde;font-size:12px;margin:9px 0 0}
+#reticle{position:absolute;left:50%;top:50%;width:5px;height:5px;border-radius:50%;background:#fff8df;box-shadow:0 1px 4px #283a2e;pointer-events:none}
+#toast{position:absolute;left:50%;bottom:21%;transform:translate(-50%,8px);opacity:0;pointer-events:none;padding:10px 17px;background:#183c30ed;color:#ffe3a3;border:1px solid #e6c77a55;border-radius:20px;text-align:center;font-size:12px;white-space:nowrap;transition:.18s}
+#toast.visible{opacity:1;transform:translate(-50%,0)}
+.key-strip{position:absolute;bottom:max(2.5vh,env(safe-area-inset-bottom));left:2.3vw;gap:8px;border-radius:11px;padding:12px 15px;font-size:11px;color:#d6e0cd}.key-strip kbd{color:#f9e2a3;border-color:#77967a}
+#hintBtn{position:absolute;bottom:max(2.5vh,env(safe-area-inset-bottom));right:2.3vw;gap:6px;border-radius:11px;padding:11px 14px;font-size:12px}#hintBtn svg{width:16px;height:16px;color:var(--gold)}#hintBtn b{background:#465f4c;border-radius:5px;padding:1px 5px;color:#ffe19a}
+#joystick,.look-label{display:none}#joystick{position:absolute;left:max(20px,env(safe-area-inset-left));bottom:max(20px,env(safe-area-inset-bottom));width:104px;height:104px;touch-action:none;background:#20392c63;border:1px solid #fff9;border-radius:50%}
+#stick{position:absolute;width:44px;height:44px;left:calc(50% - 22px);top:calc(50% - 22px);background:#fff9e7c9;border-radius:50%;box-shadow:0 2px 7px #15281e40}
+.look-label{position:absolute;right:22px;bottom:max(66px,env(safe-area-inset-bottom));font-size:10px;color:#fff4dd;text-shadow:0 1px 4px #233324}
+dialog{width:min(390px,90vw);padding:25px;max-height:92dvh;overflow-y:auto}dialog::backdrop{background:#17332669;backdrop-filter:blur(3px)}
+dialog h2{font-size:25px}.dialog-head{justify-content:space-between;gap:12px}.close{font-size:25px;line-height:1;width:38px}.result{color:#4a704c;background:#eef0e2;border-radius:8px;padding:10px 12px;font-size:12px;margin-bottom:16px}
+#mapDialog{width:min(510px,89vw,85dvh)}#mapDialog .legend{font-size:11px;margin:12px 0 0}#largeMap{border:1px solid #cfd8bd}
+noscript{position:absolute;inset:40% 12% auto;padding:20px;background:var(--paper)}
+@media(pointer:coarse),(any-pointer:coarse){#joystick,.look-label{display:block}.key-strip{display:none}}
+@media(max-width:640px){
+ header{min-height:54px;padding:5px 12px}.brand{gap:6px}.brandmark{width:33px;height:33px}.brandmark svg{width:27px;height:27px}h1{font-size:16px}nav{gap:4px}nav button,.icon-btn{height:33px}.icon-btn{width:33px}.view-btn{padding:0 7px;font-size:11px;gap:4px}.view-btn kbd{display:none}
+ .hud-top{inset:10px 10px auto}.mission{padding:9px 11px;width:122px}.mini{width:118px;padding:8px}.mini-heading{margin-bottom:5px;font-size:10px}.legend{font-size:8px}.tally{margin:5px 0}.tally strong{font-size:23px}.tally span{font-size:14px}.wedge{width:27px;height:27px}.level{font-size:9px;gap:5px}
+ #welcome{left:10px;bottom:max(12px,env(safe-area-inset-bottom));width:min(310px,calc(100vw - 20px));padding:15px 17px}.paper h2{font-size:24px;margin:4px 0}.paper p{font-size:11px;margin:5px 0}.difficulty{margin:8px 0;padding-top:8px}.primary{padding:10px 13px}.key-strip{display:none}#hintBtn{right:12px}.edition{font-size:8px;padding:2px 4px}
+}
+@media(max-height:520px){header{min-height:44px;padding-top:3px;padding-bottom:3px}.brandmark{width:32px;height:32px}.hud-top{top:8px}.mission{width:132px;padding:8px 12px}.mini{width:122px;padding:8px}.tally{margin:3px 0}.mini-heading{margin-bottom:4px}#welcome{left:2vw;bottom:8px;padding:11px 16px;width:min(330px,44vw)}#welcome .location,#welcome p{display:none}#welcome h2{font-size:21px;margin:0}.difficulty{margin:6px 0;padding-top:6px}.primary{padding:9px 12px}#joystick{width:88px;height:88px}.key-strip{padding:7px 10px}.legend{margin-top:4px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+#fireBtn{position:absolute;right:max(14px,2.3vw);bottom:calc(max(2.5vh,env(safe-area-inset-bottom)) + 46px);padding:11px 15px;border-radius:11px;color:#ffe28a;font-size:13px;touch-action:manipulation}
+#gearStatus{display:inline-block;font-size:11px;font-weight:700;color:#ffe39b;margin-top:5px}
+#mapDialog .legend{flex-wrap:wrap;justify-content:flex-start;gap:5px 12px}#mapDialog .legend b{font-size:13px}
 </style>
 </head>
 <body>
-<canvas id="scene" aria-label="3D 老鼠迷宮遊戲"></canvas>
-<div class="top">
- <section class="mission glass"><div class="brand">芝士探險隊 <em>3D</em></div><div class="mission-row"><div class="count"><span class="cheese-icon">🧀</span><span id="collected">0</span><small> / <span id="total">5</span></small></div><div><span class="caption" id="level">第 1 關</span><span class="time" id="timer">00:00</span></div></div><p id="goal">收集所有芝士，再走到藍色的家。</p></section>
- <div class="top-actions"><button id="cameraButton" aria-label="切換第一或第三人稱">第三人稱 · V</button><button id="pauseButton">暫停 · Esc</button></div>
- <section class="map-card glass" id="mapCard"><div class="map-title"><strong>迷宮地圖</strong><div><button id="expandMap" aria-label="放大地圖">放大</button><button id="mapButton" aria-label="收起地圖">−</button></div></div><canvas id="map" width="440" height="440" aria-label="小地圖，顯示老鼠位置、朝向、剩餘芝士和出口"></canvas><div class="map-legend"><span>▲ 你</span><b>● 芝士</b><i>■ 家</i></div></section>
-</div>
-<div id="reticle"></div><div id="toast" role="status" aria-live="polite"></div>
-<div class="bottom"><div class="keys glass"><kbd>WASD</kbd> 移動　<kbd>← →</kbd> 轉向　拖動畫面環顧</div><button id="hintButton">路線提示 <span id="hintCount">3</span></button><button id="soundButton" aria-pressed="false">音效 關</button></div>
-<div class="touch-controls"><div id="joystick" role="group" aria-label="移動搖桿"><div id="stick"></div></div><div class="touch-look">拖動畫面<br>轉動視角</div></div>
-<div class="veil" id="overlay"><section class="panel"><div class="panel-icon" id="panelIcon">🐭 🧀</div><h1 id="panelTitle">用小老鼠的視角，<br>走進芝士迷宮。</h1><p class="lead" id="panelText">探索立體花園，吃掉所有芝士，再帶小老鼠回家。隨時切換第一或第三人稱。</p><div id="setup"><div class="controls-guide"><div>電腦操作<span>WASD 移動 · ← → 轉向<br>拖動畫面環顧 · V 切換視角</span></div><div>手機操作<span>左下搖桿移動<br>拖動畫面轉向 · 點按切換視角</span></div></div><label for="difficulty">迷宮大小</label><select id="difficulty"><option value="easy">輕鬆 · 5 塊芝士</option><option value="normal">標準 · 8 塊芝士</option><option value="hard">挑戰 · 12 塊芝士</option></select></div><button class="primary" id="playButton">開始探險 →</button><button class="secondary hidden" id="resetButton">重新選擇難度</button><p class="fine" id="panelFine">地圖會標示所有芝士和你的位置 · 沒有時間限制</p></section></div>
+<svg class="defs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs>
+<symbol id="cheese" viewBox="0 0 80 72"><path d="M8 29 52 8 73 26 73 59 8 66Z" fill="#F2B83E" stroke="#D79624" stroke-width="2.5" stroke-linejoin="round"/><path d="M8 29 52 8 73 26 35 39Z" fill="#FFDC70"/><path d="M8 29 35 39 73 26V59L8 66Z" fill="#FFC54D"/><path d="M35 39V62" stroke="#E9AB30" stroke-width="2"/><ellipse cx="22" cy="44" rx="6" ry="5" fill="#DFA02C"/><circle cx="51" cy="46" r="6" fill="#DFA02C"/><circle cx="65" cy="54" r="3" fill="#DFA02C"/><ellipse cx="48" cy="24" rx="7" ry="4" fill="#E9AF35"/><circle cx="18" cy="58" r="3" fill="#E3A72F"/></symbol>
+<symbol id="camera" viewBox="0 0 24 24"><path d="M3 7h4l2-3h6l2 3h4v13H3z"/><circle cx="12" cy="13" r="3.5"/></symbol>
+<symbol id="sound" viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3zM16 9a5 5 0 0 1 0 6m3-9a9 9 0 0 1 0 12"/></symbol>
+<symbol id="pause" viewBox="0 0 24 24"><path d="M8 5v14m8-14v14" stroke-width="3.8"/></symbol>
+<symbol id="mapIcon" viewBox="0 0 24 24"><path d="m3 5 6-2 6 3 6-2v15l-6 2-6-3-6 2zm6-2v15m6-12v15"/></symbol>
+<symbol id="expand" viewBox="0 0 24 24"><path d="M14 4h6v6M10 20H4v-6m16-10-6 6M4 20l6-6"/></symbol>
+<symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.7"/><path d="M12 6v6l4 2"/></symbol>
+<symbol id="bulb" viewBox="0 0 24 24"><path d="M9 17c0-3-3-3-3-7a6 6 0 0 1 12 0c0 4-3 4-3 7zm0 3h6"/></symbol>
+<symbol id="leaf" viewBox="0 0 24 24"><path d="M4 18C2 8 11 4 20 4c0 9-4 15-13 15m-2 2L16 9"/></symbol>
+</defs></svg>
+<header>
+ <div class="brand"><span class="brandmark"><svg aria-hidden="true"><use href="#cheese"/></svg></span><h1>芝士探險隊</h1><span class="edition">3D</span></div>
+ <nav aria-label="遊戲控制"><button id="viewBtn" class="view-btn" title="切換視角（V）"><svg><use href="#camera"/></svg><span id="viewLabel">第三人稱</span><kbd>V</kbd></button>
+ <button id="soundBtn" class="icon-btn muted" aria-label="開啟音效" title="開啟音效" aria-pressed="false"><svg><use href="#sound"/></svg></button>
+ <button id="pauseBtn" class="icon-btn" aria-label="暫停遊戲" title="暫停遊戲（Esc）" disabled><svg><use href="#pause"/></svg></button></nav>
+</header>
+<main id="stage">
+ <canvas id="scene" tabindex="0" aria-label="立體老鼠迷宮，WASD 移動、移動滑鼠或按左右方向鍵轉向，按住 Alt 使用游標，V 切換視角，M 查看地圖。"></canvas>
+ <div class="shade"></div>
+ <div class="hud-top">
+  <section class="mission panel-dark" aria-label="本關進度">
+   <div class="level"><i></i><span id="stageNumber">第 01 關</span><span class="sep"></span><span id="stageName">輕鬆</span></div>
+   <div class="tally"><svg class="wedge"><use href="#cheese"/></svg><div><strong id="gathered">0</strong><span> / <b id="total">5</b></span></div></div>
+   <div class="meter"><i id="meterFill"></i></div><span id="gearStatus" hidden></span>
+   <div class="readouts"><span id="clockReadout"><svg><use href="#clock"/></svg><span id="clockLabel">用時</span><b id="timer" role="timer">00:00</b></span><span><b id="score">0</b> 分</span></div>
+  </section>
+  <button id="miniButton" class="mini panel-dark" aria-label="放大迷宮地圖（M）" title="放大地圖（M）">
+   <span class="mini-heading"><span><svg><use href="#mapIcon"/></svg> 小地圖</span><svg><use href="#expand"/></svg></span>
+   <canvas id="minimap" width="312" height="312" aria-hidden="true"></canvas>
+   <span class="legend"><span><i class="you"></i>你</span><span><i class="food"></i>芝士</span><span><i class="home"></i>家</span></span>
+  </button>
+ </div>
+ <div id="reticle" hidden></div><output id="toast" aria-live="polite"></output>
+ <section id="welcome" class="paper">
+  <div class="location"><svg><use href="#leaf"/></svg>花園迷宮</div>
+  <h2>帶小老鼠<span>找芝士。</span></h2>
+  <p>沿小徑收集芝士，再回到地圖上的藍色小屋。</p>
+  <div class="game-options">
+   <label for="difficulty">迷宮難度<select id="difficulty"><option value="easy">輕鬆 · 5 塊芝士</option><option value="normal">標準 · 8 塊芝士</option><option value="hard">挑戰 · 12 塊芝士</option></select></label>
+   <label for="timeLimit">每關時限<select id="timeLimit"><option value="0">不限時</option><option value="180">3 分鐘</option><option value="300">5 分鐘</option><option value="600">10 分鐘</option></select></label>
+  </div>
+  <button id="startBtn" class="primary">開始探險<span>→</span></button>
+ </section>
+ <div id="controls" hidden>
+  <div class="key-strip panel-dark"><kbd>WASD</kbd> 移動 <i></i>滑鼠轉向 <i></i><kbd>Alt</kbd> 按住用游標 <i></i> 點畫面鎖定 <i></i><kbd>M</kbd> 地圖</div>
+  <button id="fireBtn" class="panel-dark" hidden>發射泡泡槍 <kbd>F</kbd></button>
+  <button id="hintBtn" class="panel-dark"><svg><use href="#bulb"/></svg>路線提示 <b id="hintsLeft">3</b></button>
+  <div id="joystick" aria-label="移動搖桿"><span id="stick"></span></div>
+  <span class="look-label" id="lookLabel">拖動畫面轉向</span>
+ </div>
+ <dialog id="mapDialog" aria-labelledby="mapTitle"><div class="dialog-head"><div><div class="location">第 <span id="mapLevel">01</span> 關</div><h2 id="mapTitle">迷宮全圖</h2></div><button class="close" id="closeMap" aria-label="關閉地圖">×</button></div>
+  <canvas id="largeMap" width="704" height="704" aria-label="全圖，紅箭頭代表你，金色圓點代表芝士，藍色小屋是出口。"></canvas>
+  <div class="legend"><span><i class="you"></i>位置及朝向</span><span><i class="food"></i>未收集芝士</span><span><i class="home"></i>家</span><span><b style="color:#3571c1">●</b>加速藥水</span><span><b style="color:#ba4c27">×</b>捕鼠夾</span><span><b style="color:#9451be">◆</b>泡泡槍</span></div>
+  <p class="map-note" id="mapClock" hidden>查看全圖時，倒數會暫停。</p>
+ </dialog>
+ <dialog id="menu" aria-labelledby="menuTitle"><div class="location" id="menuLabel"></div><h2 id="menuTitle"></h2><p id="menuMessage"></p>
+  <div class="result" id="result" hidden></div>
+  <button class="primary" id="menuAction"></button><button class="secondary" id="replay">重玩這一關</button><button class="secondary" id="choose">更改難度或時限</button>
+ </dialog>
+ <noscript>請在瀏覽器啟用 JavaScript，以操控小老鼠。</noscript>
+</main>
 <script>
+(() => {
 'use strict';
-/* The maze generator is shared with the original 2D game. */
 const DIFFICULTIES = {
   easy: { name: '輕鬆', rooms: 6, cheese: 5 },
   normal: { name: '標準', rooms: 8, cheese: 8 },
@@ -93,7 +148,7 @@ const DIFFICULTIES = {
 const key = (x,y) => `${x},${y}`;
 function createMaze(difficulty='easy', level=1, random=Math.random) {
   const config=DIFFICULTIES[difficulty];
-  const rooms=config.rooms+Math.min(2,Math.floor((level-1)/3));
+  const rooms=3+config.rooms+Math.min(2,Math.floor((level-1)/3));
   const size=rooms*2+1;
   const grid=Array.from({length:size},()=>Array(size).fill(1));
   const stack=[[1,1]]; grid[1][1]=0;
@@ -129,462 +184,1122 @@ function findPath(grid,start,targets){
   }
   return [];
 }
-function canMove(maze,player,dx,dy){return maze.grid[player.y+dy]?.[player.x+dx]===0;}
 
 
-const element = id => document.getElementById(id);
-const sceneCanvas = element('scene');
-const mapCanvas = element('map');
-const mapContext = mapCanvas.getContext('2d');
-const TILE = 2.4;
-const WALL_HEIGHT = 1.65;
-const PLAYER_RADIUS = 0.26;
-const settings = { difficulty:'easy', camera:'third', sound:false };
-const player = { x:3.6, z:3.6, yaw:0, facing:0, pitch:0 };
-const input = { keys:new Set(), joystickX:0, joystickY:0, drag:null, joystickPointer:null };
-let maze, cheeses, status='ready', level=1, elapsed=0, hints=3;
-let hintPath=[], hintUntil=0, toastUntil=0, lastFrame=0, walkPhase=0;
-let worldMesh, audioContext, gl, renderer;
+const TAU = 2 * Math.PI;
+const clamp = (v, low, high) => Math.min(high, Math.max(low, v));
+const dot3 = (a,b) => a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+const minus3 = (a,b) => [a[0]-b[0], a[1]-b[1], a[2]-b[2]];
+const cross3 = (a,b) => [a[1]*b[2]-a[2]*b[1], a[2]*b[0]-a[0]*b[2], a[0]*b[1]-a[1]*b[0]];
+function unit3(v) {const n=Math.hypot(...v)||1; return v.map(c=>c/n);}
+const colorCache = new Map();
+function rgb(hex) {
+  if (Array.isArray(hex)) return hex;
+  if (!colorCache.has(hex)) {
+    const value=parseInt(hex.slice(1),16);
+    colorCache.set(hex,[(value>>16)/255,((value>>8)&255)/255,(value&255)/255]);
+  }
+  return colorCache.get(hex);
+}
+function tint(hex, factor) {return rgb(hex).map(c=>Math.min(1,c*factor));}
+function noise(x,z,seed=0) {
+  const wave=Math.sin(x*127.1+z*311.7+seed*39.43)*43758.5453;
+  return wave-Math.floor(wave);
+}
+class Shape {
+  constructor() {this.vertices=[];}
+  triangle(a,b,c,color,inside) {
+    let normal=cross3(minus3(b,a),minus3(c,a));
+    if(Math.hypot(...normal)<1e-7) return;
+    if(inside && dot3(normal,minus3(a,inside))<0) {
+      [b,c]=[c,b]; normal=normal.map(v=>-v);
+    }
+    normal=unit3(normal);
+    const paint=rgb(color);
+    for(const point of [a,b,c]) this.vertices.push(...point,...normal,...paint);
+  }
+  quad(a,b,c,d,color,inside) {
+    this.triangle(a,b,c,color,inside);this.triangle(a,c,d,color,inside);
+  }
+  loft(rings,colors,topColor,baseColor=colors[0]) {
+    const count=rings[0].length;
+    const center=ring=>ring.reduce((s,p)=>s.map((v,i)=>v+p[i]/count),[0,0,0]);
+    const bottom=center(rings[0]),top=center(rings.at(-1));
+    const inside=bottom.map((v,i)=>(v+top[i])/2);
+    for(let i=0;i<count;i++) {
+      const next=(i+1)%count;
+      this.triangle(top,rings.at(-1)[i],rings.at(-1)[next],topColor,inside);
+      this.triangle(bottom,rings[0][i],rings[0][next],baseColor,inside);
+      for(let r=1;r<rings.length;r++) {
+        this.quad(rings[r-1][i],rings[r-1][next],rings[r][next],rings[r][i],colors[r-1],inside);
+      }
+    }
+  }
+  slab(x,y,z,w,h,d,color,cut=0) {
+    const a=w/2,b=d/2;
+    const corners=cut>0?[[-a+cut,-b],[a-cut,-b],[a,-b+cut],[a,b-cut],[a-cut,b],[-a+cut,b],[-a,b-cut],[-a,-b+cut]]:[[-a,-b],[a,-b],[a,b],[-a,b]];
+    const ring=height=>corners.map(([dx,dz])=>[x+dx,height,z+dz]);
+    this.loft([ring(y),ring(y+h)],[color],color);
+  }
+  stone(x,y,z,w,h,d,cut,side,top) {
+    const a=w/2,b=d/2;
+    const corners=[[-a+cut,-b],[a-cut,-b],[a,-b+cut],[a,b-cut],[a-cut,b],[-a+cut,b],[-a,b-cut],[-a,-b+cut]];
+    const ring=(height,s)=>corners.map(([dx,dz])=>[x+dx*s,height,z+dz*s]);
+    this.loft([ring(y,.98),ring(y+h*.77,1),ring(y+h,.9)],[side,tint(top,.92)],top);
+  }
+  ellipsoid(x,y,z,rx,ry,rz,color,segments=10,rings=6) {
+    const points=[];
+    for(let row=0;row<=rings;row++) {
+      const phi=row*Math.PI/rings;
+      points.push(Array.from({length:segments},(_,i)=>{
+        const theta=i*TAU/segments;
+        return [x+Math.sin(phi)*Math.cos(theta)*rx, y+Math.cos(phi)*ry, z+Math.sin(phi)*Math.sin(theta)*rz];
+      }));
+    }
+    const inside=[x,y,z];
+    for(let row=0;row<rings;row++) for(let i=0;i<segments;i++) {
+      const j=(i+1)%segments;
+      this.quad(points[row][i],points[row][j],points[row+1][j],points[row+1][i],color,inside);
+    }
+  }
+  // Smooth vertex normals give small curved features a continuous highlight.
+  oval(center, radii, paint, tilt=0, segments=18, rings=11) {
+    const [cx,cy,cz]=center,[rx,ry,rz]=radii,ct=Math.cos(tilt),st=Math.sin(tilt);
+    const solid=typeof paint==='function'?null:rgb(paint);
+    const rows=[];
+    for(let row=0;row<=rings;row++) {
+      const phi=Math.PI*row/rings,points=[];
+      for(let col=0;col<segments;col++) {
+        const angle=TAU*col/segments;
+        const x=Math.sin(phi)*Math.cos(angle),y=Math.cos(phi),z=Math.sin(phi)*Math.sin(angle);
+        const nx=x/rx,ny=y/ry;
+        const normal=unit3([ct*nx-st*ny,st*nx+ct*ny,z/rz]);
+        points.push([cx+ct*x*rx-st*y*ry,cy+st*x*rx+ct*y*ry,cz+z*rz,...normal,...(solid||paint(x,y,z))]);
+      }
+      rows.push(points);
+    }
+    for(let r=0;r<rings;r++)for(let j=0;j<segments;j++) {
+      const k=(j+1)%segments,a=rows[r][j],b=rows[r+1][j],c=rows[r+1][k],d=rows[r][k];
+      if(r<rings-1)this.vertices.push(...a,...c,...b);
+      if(r>0)this.vertices.push(...a,...d,...c);
+    }
+  }
+  tube(points,radii,color,sides=7) {
+    const rings=points.map((p,i)=>{
+      const axis=unit3(minus3(points[Math.min(i+1,points.length-1)],points[Math.max(0,i-1)]));
+      const u=unit3(cross3(axis,Math.abs(axis[1])<.92?[0,1,0]:[1,0,0])),v=cross3(axis,u);
+      return Array.from({length:sides},(_,j)=>{
+        const angle=j*TAU/sides,normal=u.map((n,k)=>n*Math.cos(angle)+v[k]*Math.sin(angle));
+        return [...p.map((n,k)=>n+normal[k]*radii[i]),...normal,...rgb(color)];
+      });
+    });
+    for(let i=1;i<rings.length;i++)for(let j=0;j<sides;j++){
+      const k=(j+1)%sides,a=rings[i-1][j],b=rings[i-1][k],c=rings[i][k],d=rings[i][j];
+      this.vertices.push(...a,...b,...c,...a,...c,...d);
+    }
+  }
+  rod(start,end,r1,r2,color,sides=7) {
+    const axis=unit3(minus3(end,start));
+    const u=unit3(cross3(axis,Math.abs(axis[1])>.9?[1,0,0]:[0,1,0]));
+    const v=cross3(axis,u);
+    const ring=(center,r)=>Array.from({length:sides},(_,i)=>center.map((c,k)=>c+r*(u[k]*Math.cos(i*TAU/sides)+v[k]*Math.sin(i*TAU/sides))));
+    this.loft([ring(start,r1),ring(end,r2)],[color],color);
+  }
+}
+function makeCamera(eye,target,aspect,fov=61) {
+  const front=unit3(minus3(target,eye)),right=unit3(cross3(front,[0,1,0])),up=cross3(right,front);
+  const tan=Math.tan(fov*Math.PI/360),near=.065,far=110;
+  const zFactor=(far+near)/(far-near),zOffset=-2*far*near/(far-near);
+  const matrix=new Float32Array(16);
+  for(let i=0;i<3;i++) {
+    matrix[i*4]=right[i]/(tan*aspect);matrix[i*4+1]=up[i]/tan;
+    matrix[i*4+2]=front[i]*zFactor;matrix[i*4+3]=front[i];
+  }
+  matrix[12]=-dot3(right,eye)/(tan*aspect);matrix[13]=-dot3(up,eye)/tan;
+  matrix[14]=-dot3(front,eye)*zFactor+zOffset;matrix[15]=-dot3(front,eye);
+  return {eye,front,right,up,tan,aspect,near,far,matrix};
+}
+
+
+const sunDirection=unit3([-.43,.86,.29]);
+const skyColor=[.78,.85,.74];
+const skyGradient='linear-gradient(#9cced3 0%, #dce6c6 65%, #e6d9b5 100%)';
+function compileWebGL(gl) {
+  const vs=`attribute vec3 position; attribute vec3 normal; attribute vec3 paint;
+    uniform mat4 camera; uniform vec3 origin; uniform vec2 turn; uniform vec3 eye;
+    varying mediump vec3 shade;
+    void main(){
+      vec3 world=vec3(turn.x*position.x-turn.y*position.z, position.y, turn.y*position.x+turn.x*position.z)+origin;
+      vec3 n=vec3(turn.x*normal.x-turn.y*normal.z, normal.y,turn.y*normal.x+turn.x*normal.z);
+      float light=.67+.35*max(dot(n,normalize(vec3(-.43,.86,.29))),0.)+.035*n.y;
+      float fog=clamp((distance(world,eye)-13.)/51.,0.,.79);
+      shade=mix(paint*light,vec3(.78,.85,.74),fog);
+      gl_Position=camera*vec4(world,1.);
+    }`;
+  const fs=`precision mediump float; varying mediump vec3 shade;
+    void main(){gl_FragColor=vec4(shade,1.);}`;
+  const program=gl.createProgram();
+  for(const [type,source] of [[gl.VERTEX_SHADER,vs],[gl.FRAGMENT_SHADER,fs]]) {
+    const shader=gl.createShader(type);gl.shaderSource(shader,source);gl.compileShader(shader);
+    if(!gl.getShaderParameter(shader,gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(shader));
+    gl.attachShader(program,shader);gl.deleteShader(shader);
+  }
+  gl.linkProgram(program);
+  if(!gl.getProgramParameter(program,gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(program));
+  gl.useProgram(program);gl.enable(gl.DEPTH_TEST);gl.enable(gl.CULL_FACE);gl.cullFace(gl.BACK);
+  const attrs=['position','normal','paint'].map(name=>gl.getAttribLocation(program,name));
+  attrs.forEach(location=>gl.enableVertexAttribArray(location));
+  const uniform={};
+  for(const name of ['camera','eye','origin','turn'])uniform[name]=gl.getUniformLocation(program,name);
+  let bound=null;
+  return {
+    mesh(points) {
+      const buffer=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buffer);
+      gl.bufferData(gl.ARRAY_BUFFER,points,gl.STATIC_DRAW);bound=null;return buffer;
+    },
+    release(buffer){gl.deleteBuffer(buffer);bound=null;},
+    begin(camera,width,height) {
+      gl.viewport(0,0,width,height);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+      gl.uniformMatrix4fv(uniform.camera,false,camera.matrix);gl.uniform3fv(uniform.eye,camera.eye);
+    },
+    draw(mesh,x,y,z,cos,sin) {
+      if(bound!==mesh.buffer){
+        gl.bindBuffer(gl.ARRAY_BUFFER,mesh.buffer);
+        attrs.forEach((location,i)=>gl.vertexAttribPointer(location,3,gl.FLOAT,false,36,i*12));
+        bound=mesh.buffer;
+      }
+      gl.uniform3f(uniform.origin,x,y,z);gl.uniform2f(uniform.turn,cos,sin);
+      gl.drawArrays(gl.TRIANGLES,0,mesh.count);
+    },
+    end(){}
+  };
+}
+
+// The same meshes can be rasterized at a lower resolution if WebGL is unavailable.
+function softwareGraphics(canvas) {
+  const context=canvas.getContext('2d',{alpha:true});
+  if(!context)throw Error('無法開啟畫布');
+  let width,height,image,depth,camera,focal;
+  const point=(x,y,z)=>{
+    const dx=x-camera.eye[0],dy=y-camera.eye[1],dz=z-camera.eye[2];
+    return [dx*camera.right[0]+dz*camera.right[2],dx*camera.up[0]+dy*camera.up[1]+dz*camera.up[2],dx*camera.front[0]+dy*camera.front[1]+dz*camera.front[2]];
+  };
+  function projected(p) {
+    const inverse=1/p[2];
+    return [width/2+p[0]*focal*inverse,height/2-p[1]*focal*inverse,inverse];
+  }
+  function raster(a,b,c,r,g,blue) {
+    a=projected(a);b=projected(b);c=projected(c);
+    const minX=Math.max(0,Math.floor(Math.min(a[0],b[0],c[0]))),maxX=Math.min(width-1,Math.ceil(Math.max(a[0],b[0],c[0])));
+    const minY=Math.max(0,Math.floor(Math.min(a[1],b[1],c[1]))),maxY=Math.min(height-1,Math.ceil(Math.max(a[1],b[1],c[1])));
+    if(minX>maxX||minY>maxY)return;
+    const bx=b[0]-a[0],by=b[1]-a[1],cx=c[0]-a[0],cy=c[1]-a[1],area=bx*cy-by*cx;
+    if(Math.abs(area)<.005)return;
+    const stepU=cy/area,stepV=-by/area,stepZ=stepU*(b[2]-a[2])+stepV*(c[2]-a[2]);
+    const pixels=image.data;
+    for(let py=minY;py<=maxY;py++) {
+      const dx=minX+.5-a[0],dy=py+.5-a[1];
+      let u=(dx*cy-dy*cx)/area,v=(bx*dy-by*dx)/area;
+      let inverse=a[2]+u*(b[2]-a[2])+v*(c[2]-a[2]);
+      for(let px=minX,p=py*width+minX;px<=maxX;px++,p++,u+=stepU,v+=stepV,inverse+=stepZ) {
+        if(u<-.00001||v<-.00001||u+v>1.00001||inverse<=depth[p])continue;
+        depth[p]=inverse;const i=p*4;pixels[i]=r;pixels[i+1]=g;pixels[i+2]=blue;pixels[i+3]=255;
+      }
+    }
+  }
+  function clipNear(points) {
+    const out=[];let prev=points.at(-1);
+    for(const next of points){
+      if((prev[2]<camera.near)!==(next[2]<camera.near)){
+        const t=(camera.near-prev[2])/(next[2]-prev[2]);
+        out.push([prev[0]+(next[0]-prev[0])*t,prev[1]+(next[1]-prev[1])*t,camera.near]);
+      }
+      if(next[2]>=camera.near)out.push(next);
+      prev=next;
+    }
+    return out;
+  }
+  return {
+    mesh(points){return points;},release(){},
+    begin(view,w,h){
+      camera=view;width=w;height=h;focal=h/(2*camera.tan);
+      if(!image||image.width!==w||image.height!==h){image=context.createImageData(w,h);depth=new Float32Array(w*h);}
+      image.data.fill(0);depth.fill(0);
+    },
+    draw(mesh,x,y,z,cos,sin) {
+      const v=mesh.buffer,eye=camera.eye;
+      const ex=cos*(eye[0]-x)+sin*(eye[2]-z),ey=eye[1]-y,ez=-sin*(eye[0]-x)+cos*(eye[2]-z);
+      for(let i=0;i<v.length;i+=27) {
+        const ux=v[i+9]-v[i],uy=v[i+10]-v[i+1],uz=v[i+11]-v[i+2];
+        const vx=v[i+18]-v[i],vy=v[i+19]-v[i+1],vz=v[i+20]-v[i+2];
+        if((uy*vz-uz*vy)*(ex-v[i])+(uz*vx-ux*vz)*(ey-v[i+1])+(ux*vy-uy*vx)*(ez-v[i+2])<=0)continue;
+        const ax=x+cos*v[i]-sin*v[i+2],ay=y+v[i+1],az=z+sin*v[i]+cos*v[i+2];
+        const a=point(ax,ay,az),b=point(x+cos*v[i+9]-sin*v[i+11],y+v[i+10],z+sin*v[i+9]+cos*v[i+11]),c=point(x+cos*v[i+18]-sin*v[i+20],y+v[i+19],z+sin*v[i+18]+cos*v[i+20]);
+        if(Math.max(a[2],b[2],c[2])<camera.near||Math.min(a[2],b[2],c[2])>camera.far)continue;
+        const lx=(v[i+3]+v[i+12]+v[i+21])/3,ny=(v[i+4]+v[i+13]+v[i+22])/3,lz=(v[i+5]+v[i+14]+v[i+23])/3;
+        const nx=cos*lx-sin*lz,nz=sin*lx+cos*lz;
+        const light=.67+.35*Math.max(0,nx*sunDirection[0]+ny*sunDirection[1]+nz*sunDirection[2])+.035*ny;
+        const fog=clamp((Math.hypot(ax-eye[0],ay-eye[1],az-eye[2])-13)/51,0,.79);
+        const colors=skyColor.map((s,k)=>255*((v[i+6+k]+v[i+15+k]+v[i+24+k])/3*light*(1-fog)+s*fog));
+        if(Math.min(a[2],b[2],c[2])>=camera.near)raster(a,b,c,...colors);
+        else{
+          const clipped=clipNear([a,b,c]);
+          for(let j=1;j<clipped.length-1;j++)raster(clipped[0],clipped[j],clipped[j+1],...colors);
+        }
+      }
+    },
+    end(){context.putImageData(image,0,0);}
+  };
+}
+class GardenRenderer {
+  constructor(canvas) {
+    this.canvas=canvas;
+    let gl;
+    try{gl=canvas.getContext('webgl',{antialias:true,alpha:true,powerPreference:'low-power'});}catch{/* Use the canvas renderer if graphics contexts are restricted. */}
+    if(gl) {
+      try{this.backend=compileWebGL(gl);}catch(error){console.warn(error);}
+    }
+    if(!this.backend){
+      if(gl){const fresh=canvas.cloneNode(false);canvas.replaceWith(fresh);this.canvas=fresh;}
+      this.backend=softwareGraphics(this.canvas);this.software=true;
+    }
+    this.canvas.style.background=skyGradient;
+  }
+  mesh(shape){
+    const points=new Float32Array(shape.vertices);
+    const low=[Infinity,Infinity,Infinity],high=[-Infinity,-Infinity,-Infinity];
+    for(let i=0;i<points.length;i+=9)for(let k=0;k<3;k++){low[k]=Math.min(low[k],points[i+k]);high[k]=Math.max(high[k],points[i+k]);}
+    const center=low.map((v,i)=>(v+high[i])/2),radius=Math.hypot(...minus3(high,center));
+    return {buffer:this.backend.mesh(points),count:points.length/9,center,radius};
+  }
+  release(mesh){this.backend.release(mesh.buffer);}
+  begin(eye,target,fov){
+    const canvas=this.canvas,w=Math.max(1,canvas.clientWidth),h=Math.max(1,canvas.clientHeight);
+    const factor=this.software?Math.min(1,550/Math.max(w,h)):Math.min(devicePixelRatio||1,1.65,1800/Math.max(w,h));
+    const width=Math.max(1,Math.round(w*factor)),height=Math.max(1,Math.round(h*factor));
+    if(canvas.width!==width||canvas.height!==height){canvas.width=width;canvas.height=height;}
+    this.camera=makeCamera(eye,target,width/height,fov);
+    this.backend.begin(this.camera,width,height);
+  }
+  draw(mesh,x=0,y=0,z=0,yaw=0){
+    const {eye,front,right,up,tan,aspect}=this.camera,cos=Math.cos(yaw),sin=Math.sin(yaw);
+    const [a,b,c]=mesh.center;
+    const shift=[x+cos*a-sin*c-eye[0],y+b-eye[1],z+sin*a+cos*c-eye[2]];
+    const depth=dot3(shift,front),r=mesh.radius;
+    if(depth+r<.065||depth-r>110||Math.abs(dot3(shift,right))>Math.max(depth,0)*tan*aspect+r*Math.hypot(1,tan*aspect)||Math.abs(dot3(shift,up))>Math.max(depth,0)*tan+r*Math.hypot(1,tan))return;
+    this.backend.draw(mesh,x,y,z,cos,sin);
+  }
+  end(){this.backend.end();}
+}
+
+
+const TILE=2.4;
+const HEDGE_HEIGHT=2.42;
+const CELL_CENTER = index => (index+.5)*TILE;
+const fitToCell = point => ({x:Math.floor(point.x/TILE),y:Math.floor(point.z/TILE)});
+function disk(shape,x,y,z,rx,rz,color,sides=10) {
+  const inside=[x,y-.1,z];
+  for(let i=0;i<sides;i++) {
+    const start=i*TAU/sides,end=(i+1)*TAU/sides;
+    shape.triangle([x,y,z],[x+rx*Math.cos(start),y,z+rz*Math.sin(start)],[x+rx*Math.cos(end),y,z+rz*Math.sin(end)],color,inside);
+  }
+}
+function grass(shape,x,y,z,height,seed) {
+  const blades=[[.02,0,.43],[-.08,.03,-.15],[.06,.08,.8]];
+  for(let i=0;i<blades.length;i++) {
+    const [dx,dz,lean]=blades[i],tip=[x+dx+height*lean*.42,y+height*(.72+noise(x,z,i)*.3),z+dz-.025];
+    const a=[x+dx-.04,y,z+dz-.025],b=[x+dx+.04,y,z+dz+.025];
+    const color=i===0?'#869758':(seed>.5?'#b0b570':'#718a4d');
+    shape.triangle(a,b,tip,color);shape.triangle(b,a,tip,color);
+  }
+}
+function wildflower(shape,x,y,z,h,coral=false) {
+  const tip=[x+.045,y+h,z];
+  shape.rod([x,y,z],tip,.014,.009,'#688448',4);
+  shape.ellipsoid(tip[0],tip[1]+.019,tip[2],.037,.03,.037,'#e9b84a',5,3);
+  for(let j=0;j<5;j++){
+    const angle=j*TAU/5;
+    shape.ellipsoid(tip[0]+Math.cos(angle)*.052,tip[1],tip[2]+Math.sin(angle)*.052,.047,.022,.043,coral?'#e8ad92':'#f7ecc6',5,3);
+  }
+}
+function makeHedge(shape,row,col,grid,simple) {
+  const x=CELL_CENTER(col),z=CELL_CENTER(row),n=noise(col,row);
+  const base=tint('#56865e',.9+n*.12),top=tint('#8ab276',.92+n*.09);
+  const shade=tint('#638e59',.96+n*.1);
+  const size=TILE+.008;
+  shape.stone(x,0,z,size,HEDGE_HEIGHT,size,.12,base,top);
+  // Distinct clipped leaves and twigs break up the long hedge faces.
+  for(const [dx,dz] of [[-1,0],[1,0],[0,-1],[0,1]]){
+    if(grid[row+dz]?.[col+dx]!==0)continue;
+    const tx=-dz,tz=dx;
+    const towards=[dx,0,dz];
+    for(let k=0;k<(simple?3:7);k++) {
+      const pos=(noise(col+k,row,4)-.5)*(TILE-.28);
+      const height=.22+noise(row+k,col,8)*(HEDGE_HEIGHT-.64);
+      const center=[x+dx*size*.5+tx*pos,height,z+dz*size*.5+tz*pos];
+      const w=.07+noise(row,col+k,2)*.09;
+      const a=[center[0]-tx*w,center[1]+w*.25,center[2]-tz*w];
+      const b=[center[0]+tx*w*.7,center[1]+w*.9,center[2]+tz*w*.7];
+      const c=[center[0]+dx*.012,center[1]-w*.85,center[2]+dz*.012];
+      shape.triangle(a,b,c,k%2?shade:tint(base,.92),center.map((v,i)=>v-towards[i]));
+    }
+    const gx=x+dx*1.26+tx*(n-.5)*.64,gz=z+dz*1.26+tz*(n-.5)*.64;
+    if((row*7+col*3)%4===0) {
+      grass(shape,gx,.04,gz,.23,n);
+      if(!simple&&n>.37)wildflower(shape,gx+tx*.15,.03,gz+tz*.15,.28,n>.7);
+    }
+  }
+  if(n>.35) {
+    const hx=x+(n-.5)*.8,hz=z+(noise(row,col)-.5)*.9;
+    shape.ellipsoid(hx,HEDGE_HEIGHT-.012,hz,.31+n*.23,.105,.31,tint(top,1.025),6,3);
+  }
+}
+function makePath(shape,row,col,grid,simple) {
+  const x=CELL_CENTER(col),z=CELL_CENTER(row),n=noise(col,row,7);
+  shape.slab(x,-.045,z,TILE,.057,TILE,tint('#e4d2a7',.97+.035*n));
+  // Baked ground shading marks the edge of each hedge and keeps the path legible.
+  for(const [dx,dz] of [[0,1],[0,-1],[1,0],[-1,0]]) {
+    if(grid[row+dz]?.[col+dx]!==1)continue;
+    const span=.17+(dx>0||dz<0?.09:0);
+    shape.slab(x+dx*(TILE/2-span/2),.014,z+dz*(TILE/2-span/2),dx?span:TILE,.004,dz?span:TILE,'#c2b993');
+  }
+  for(let i=0;i<(simple?2:4);i++) {
+    const px=x+(noise(col+i,row,10)-.5)*1.9,pz=z+(noise(row+i,col,6)-.5)*1.85;
+    const r=.033+noise(col,row+i)*.055;
+    disk(shape,px,.019,pz,r,r*.65,i%2?'#c5b68c':'#ebdab4',5);
+  }
+  if(n>.82) {disk(shape,x+.2,.021,z-.1,.24,.14,'#d6c49b',7);}
+}
+function makeTree(shape,x,z,n,simple) {
+  const h=3.3+n*2.9;
+  shape.rod([x,0,z],[x+.14,h*.92,z],.15+n*.09,.1,'#8a694d',6);
+  shape.rod([x,h*.48,z],[x-.65,h*.76,z+.12],.095,.04,'#8e7553',5);
+  shape.ellipsoid(x,h*.91,z,1.7+n*.62,1.8+n,1.7+n*.5,'#78a279',simple?6:8,4);
+  shape.ellipsoid(x-.87,h*.82,z+.16,1.28,1.12,1.13,'#89ad79',simple?6:8,4);
+  shape.ellipsoid(x+.51,h*1.11,z-.35,1.18,1.2,1.13,'#99b67e',simple?6:8,4);
+}
+function makeLandscape(view,maze) {
+  const chunks=[],size=maze.size,span=size*TILE;
+  for(let row0=0;row0<size;row0+=4)for(let col0=0;col0<size;col0+=4){
+    const shape=new Shape();
+    for(let row=row0;row<Math.min(size,row0+4);row++)for(let col=col0;col<Math.min(size,col0+4);col++){
+      if(maze.grid[row][col])makeHedge(shape,row,col,maze.grid,view.software);
+      else makePath(shape,row,col,maze.grid,view.software);
+    }
+    chunks.push(view.mesh(shape));
+  }
+  const base=new Shape();base.slab(span/2,-.37,span/2,span+130,.31,span+130,'#9fba7d');chunks.push(view.mesh(base));
+  const outskirts=20;
+  for(let i=0;i<outskirts;i++){
+    const angle=i*TAU/outskirts,n=noise(i,size),radius=span*(.72+n*.15)+3;
+    const x=span/2+Math.cos(angle)*radius,z=span/2+Math.sin(angle)*radius;
+    const trees=new Shape();
+    makeTree(trees,x,z,n,view.software);
+    if(i%3===0) trees.ellipsoid(x+3,-.35,z+1,4.8,2.1,3.5,'#96b485',8,4);
+    chunks.push(view.mesh(trees));
+  }
+  return chunks;
+}
+function mouseModel(view) {
+  const body=new Shape(),head=new Shape(),eyes=new Shape(),lids=new Shape(),tail=new Shape(),foot=new Shape(),shadow=new Shape();
+  const fur=rgb('#ad825e'),gold=rgb('#cc9f73'),cream=rgb('#f6dabb');
+  const blend=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*clamp(t,0,1));
+  const coat=(x,y,z)=>blend(blend(fur,gold,.28+.19*y+.15*Math.cos(3*z+x)),cream,(-y-.06)*1.9);
+  const cheek=(x,y,z)=>blend(blend(fur,gold,.53+.12*y),cream,.04+(-y-.06)*1.64);
+  body.oval([0,.345,.12],[.315,.293,.455],coat,0,24,14);
+  head.oval([0,.535,-.294],[.282,.247,.289],cheek,0,24,14);
+  for(const s of [-1,1]) {
+    // A darker outer rim and a recessed inner pad read from the front and the back.
+    head.oval([s*.218,.751,-.192],[.158,.169,.070],'#ad8061',-s*.24);
+    head.oval([s*.219,.758,-.145],[.120,.131,.034],'#c99679',-s*.24);
+    head.oval([s*.220,.755,-.242],[.132,.144,.047],'#edac9a',-s*.24);
+    head.oval([s*.221,.762,-.273],[.099,.109,.025],'#c97e74',-s*.24);
+    head.oval([s*.217,.746,-.288],[.072,.071,.018],'#e5a093',-s*.24);
+    head.oval([s*.082,.479,-.529],[.112,.089,.112],'#f1d2af');
+    eyes.oval([s*.175,.574,-.496],[.061,.067,.045],'#2e251f',-s*.10);
+    eyes.oval([s*.18,.596,-.534],[.016,.018,.009],'#fff8e6',0,10,7);
+    eyes.oval([s*.156,.562,-.535],[.006,.006,.004],'#d6b7a1',0,8,5);
+    lids.tube([[s*.139,.576,-.535],[s*.17,.565,-.535],[s*.208,.575,-.508]],[.005,.007,.004],'#5c493a',5);
+    for(let i=0;i<3;i++) {
+      const y=.489+i*.017;
+      head.tube([[s*.121,y,-.603+i*.012],[s*.202,y+.001,-.614+i*.016],[s*.305,y+.02*(i-1),-.626+i*.022],[s*(.387-i*.015),y+.047*(i-1),-.608+i*.025]],[.006,.005,.0033,.0015],'#7e6755',5);
+    }
+    for(const [dx,dy] of [[0,0],[.023,.004],[.006,-.017]])
+      head.oval([s*(.099+dx),.503+dy,-.629+dx*.37],[.006,.005,.004],'#ac896f',0,7,5);
+  }
+  head.oval([0,.516,-.624],[.060,.045,.045],'#bf756b');
+  head.oval([-.012,.53,-.654],[.014,.008,.008],'#ecc1a7',0,9,5);
+  // A curved neckerchief and two cut fabric ends remain visible in chase view.
+  const band=(z,rx,ry,lift)=>Array.from({length:20},(_,i)=>{
+    const a=i*TAU/20;return [Math.cos(a)*rx,.402+lift+Math.sin(a)*ry,z];
+  });
+  body.loft([band(-.203,.248,.189,0),band(-.147,.291,.226,0),band(-.066,.278,.234,0)],['#d95735','#e8643e'],'#d25332');
+  body.oval([-.077,.64,-.061],[.078,.053,.067],'#ed794c',.21);
+  function ribbon(rows,cloth) {
+    for(let i=1;i<rows.length;i++) {
+      const [a,b,m]=rows[i-1],[c,d,n]=rows[i];
+      body.quad(a,m,n,c,cloth,[0,.4,.1]);
+      body.quad(m,b,d,n,tint(cloth,.86),[0,.4,.1]);
+    }
+  }
+  ribbon([
+    [[-.113,.648,-.062],[-.049,.663,-.059],[-.077,.674,-.061]],
+    [[-.129,.653,.047],[-.012,.652,.064],[-.067,.673,.057]],
+    [[-.096,.644,.178],[.016,.639,.187],[-.045,.656,.184]],
+    [[-.075,.631,.232],[-.043,.615,.278],[-.057,.627,.258]]
+  ],'#e7653c');
+  ribbon([
+    [[-.117,.644,-.045],[-.073,.657,-.041],[-.097,.662,-.043]],
+    [[-.190,.611,.033],[-.098,.650,.048],[-.141,.641,.041]],
+    [[-.226,.567,.135],[-.169,.615,.162],[-.201,.595,.149]],
+    [[-.230,.554,.180],[-.209,.566,.202],[-.220,.566,.192]]
+  ],'#ef8657');
+  const points=[],radii=[];
+  for(let i=0;i<=16;i++) {
+    const t=i/16;
+    points.push([.34*t*t-.076*Math.sin(t*TAU),-.123*Math.sin(Math.PI*t)+.060*t*t,.68*t-.14*t*t*t]);
+    radii.push(.035*(1-.87*t));
+  }
+  tail.tube(points,radii,'#d99c89',8);
+  foot.oval([0,0,0],[.085,.062,.124],'#e2ad97',0,12,7);
+  for(const toe of [-1,0,1])foot.oval([toe*.039,-.006,-.085],[.027,.027,.047],'#edbaa1',0,8,5);
+  disk(shadow,0,0,.05,.34,.52,'#baae8d',18);
+  return {body:view.mesh(body),head:view.mesh(head),eyes:view.mesh(eyes),lids:view.mesh(lids),tail:view.mesh(tail),foot:view.mesh(foot),shadow:view.mesh(shadow)};
+}
+function cheeseModel(view) {
+  const cheese=new Shape();
+  // A sector of a cheese wheel, with an amber rind and holes on its cut faces.
+  const outline=[[0,-.49],[-.39,.21],[-.29,.34],[0,.4],[.29,.34],[.39,.21]];
+  const ring=(y,s)=>outline.map(([x,z])=>[x*s,y,z*s]);
+  cheese.loft([ring(-.19,.96),ring(-.16,1),ring(.17,1),ring(.19,.96)],['#d99027','#f1b336','#ffd06a'],'#ffe18a');
+  for(const [x,z,r] of [[-.16,.15,.068],[.14,.185,.082],[.018,-.15,.049],[0,.29,.035]]){
+    disk(cheese,x,.192,z,r,r,'#db9e36',10);disk(cheese,x+.006,.194,z+.009,r*.73,r*.7,'#c99130',9);
+  }
+  for(const side of [-1,1]) {
+    const a=[0,-.49],b=[side*.39,.21],axis=[b[0]-a[0],b[1]-a[1]];
+    const length=Math.hypot(...axis),horizontal=[axis[0]/length,axis[1]/length];
+    const normal=[side*.875,-.485];
+    for(const [t,y,r] of [[.70,-.013,.068],[.32,.058,.044]]){
+      const center=[a[0]+axis[0]*t+normal[0]*.004,y,a[1]+axis[1]*t+normal[1]*.004];
+      const inside=[center[0]-normal[0],center[1],center[2]-normal[1]];
+      const p=angle=>[center[0]+Math.cos(angle)*horizontal[0]*r,center[1]+Math.sin(angle)*r,center[2]+Math.cos(angle)*horizontal[1]*r];
+      for(let i=0;i<9;i++)cheese.triangle(center,p(i*TAU/9),p((i+1)*TAU/9),'#bd8027',inside);
+    }
+  }
+  return view.mesh(cheese);
+}
+function homeModel(view,open) {
+  const house=new Shape(),paint=open?'#629da5':'#829b97';
+  house.stone(0,.027,0,1.30,.10,1.20,.15,'#a6aa92','#c3c7ad');
+  house.slab(0,.12,0,.98,.72,.81,paint,.04);
+  const corners=[[-.62,.78],[.62,.78],[0,1.24]];
+  const front=corners.map(([x,y])=>[x,y,-.53]),back=corners.map(([x,y])=>[x,y,.53]);
+  house.triangle(...front,'#9ed3d1',[0,.87,0]);house.triangle(...back,'#9ed3d1',[0,.87,0]);
+  for(let i=0;i<3;i++){const j=(i+1)%3;house.quad(front[i],front[j],back[j],back[i],i===0?'#537a7e':'#6098a4',[0,.87,0]);}
+  // Entrances on both faces keep the destination recognizable from either corridor.
+  for(const side of [-1,1]) {
+    house.slab(0,.12,side*.407,.38,.34,.02,'#344f50');
+    house.ellipsoid(0,.46,side*.413,.19,.16,.017,'#344f50',11,5);
+    house.slab(.3,.65,side*.413,.12,.12,.017,open?'#ffe6a0':'#bbc9ae');
+  }
+  house.rod([.32,.92,.16],[.32,1.35,.16],.08,.08,'#9b7155',6);
+  return view.mesh(house);
+}
+function itemModels(view){
+  const potion=new Shape(),trap=new Shape(),blaster=new Shape(),bubble=new Shape();
+  potion.ellipsoid(0,.25,0,.22,.22,.22,'#4689ec');
+  potion.slab(0,.40,0,.17,.13,.17,'#95ddec',.03);
+  potion.slab(0,.53,0,.20,.075,.20,'#d99d63',.04);
+  potion.slab(0,.19,-.21,.09,.13,.02,'#fff2a0');
+  trap.slab(0,.025,0,.74,.085,.59,'#bd6e41',.06);
+  trap.slab(0,.11,0,.25,.065,.24,'#ffcf67',.04);
+  for(const x of [-.23,.23])trap.slab(x,.12,-.04,.045,.19,.38,'#555f65');
+  trap.slab(0,.30,-.21,.50,.05,.05,'#bcc9c8');
+  blaster.ellipsoid(0,.36,0,.17,.17,.29,'#b489de');
+  blaster.slab(0,.07,.10,.16,.27,.15,'#705198',.03);
+  blaster.ellipsoid(0,.36,-.27,.15,.15,.07,'#55cbc9');
+  blaster.ellipsoid(0,.36,-.32,.085,.085,.05,'#583c70');
+  bubble.ellipsoid(0,0,0,.48,.48,.48,'#84ddd8',12,8);
+  bubble.ellipsoid(-.14,.16,-.38,.09,.07,.07,'#e4fffb',7,4);
+  return {potion:view.mesh(potion),trap:view.mesh(trap),blaster:view.mesh(blaster),bubble:view.mesh(bubble)};
+}
+function makeProps(view) {
+  const marker=new Shape();marker.ellipsoid(0,0,0,.105,.032,.105,'#ffca52',8,3);
+  const shade=new Shape();disk(shade,0,0,0,.45,.32,'#c7bb95',12);
+  return {items:itemModels(view),mouse:mouseModel(view),cheese:cheeseModel(view),homes:[homeModel(view,false),homeModel(view,true)],marker:view.mesh(marker),shadow:view.mesh(shade)};
+}
+function renderMouse(view,props,player,motion,time,posing) {
+  const {x,z}=player,yaw=posing?player.yaw+2.15:player.bodyYaw,s=Math.sin(yaw),c=Math.cos(yaw);
+  const active=motion.reduced?0:motion.pace;
+  const step=Math.sin(motion.stride)*active,hop=Math.abs(step)*.029;
+  const breath=motion.reduced?0:Math.sin(time*2.6)*.008;
+  const headYaw=yaw+(motion.reduced?0:Math.sin(time*1.6)*.05+step*.035);
+  view.draw(props.mouse.shadow,x,.026,z,yaw);
+  view.draw(props.mouse.body,x,hop+breath,z,yaw);
+  view.draw(props.mouse.head,x,hop+breath*1.3,z,headYaw);
+  const blink=!motion.reduced&&time%4.19>4.04;
+  view.draw(blink?props.mouse.lids:props.mouse.eyes,x,hop+breath*1.3,z,headYaw);
+  const tailYaw=yaw+(motion.reduced?0:Math.sin(time*2.25+motion.stride*.2)*(.09+.20*active));
+  view.draw(props.mouse.tail,x-s*.496,.245+hop*.6,z+c*.496,tailYaw);
+  for(const side of [-1,1])for(const end of [-1,1]){
+    const dx=side*(end<0?.185:.214),dz=(end<0?-.188:.32)+step*side*end*.09;
+    view.draw(props.mouse.foot,x+c*dx-s*dz,.088+Math.max(0,step*side*end)*.067,z+s*dx+c*dz,yaw);
+  }
+}
+
+
+const ui = id => document.getElementById(id);
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-// Matrices are column-major, matching WebGL's matrix uniforms.
-function multiply(left, right) {
- const result = new Float32Array(16);
- for (let column=0; column<4; column++) {
-  for (let row=0; row<4; row++) {
-   for (let k=0; k<4; k++) result[column*4+row] += left[k*4+row]*right[column*4+k];
-  }
- }
- return result;
+const game = {status:'ready',difficulty:'easy',limit:0,level:1,view:'third',score:0,levelStartScore:0,seconds:0,steps:0,hints:3,route:[],routeEnds:0,mapReturn:'ready'};
+const mouse = {x:0,z:0,yaw:0,bodyYaw:0,pitch:0};
+const motion = {stride:0,pace:0,reduced:reducedMotion};
+const input = {keys:new Set(),joyId:null,altHeld:false,hoverX:null,hoverY:0,lookId:null,joyX:0,joyY:0,lookX:0,lookY:0};
+let maze,cheeses=[],landscape=[],props,view,scene,frameId;
+let sound=false,audioContext=null,best={},toastTimer=0,mapNext=0,lastTick=0,clockOrigin=0,lastSecond=-1;
+try {const saved=JSON.parse(localStorage.getItem('cheese-trail-bests-v1')||'{}');if(saved && typeof saved==='object')best=saved;}catch{/* Session-only scores are sufficient without storage access. */}
+const pad=number=>String(number).padStart(2,'0');
+const timeLabel=seconds=>pad(Math.floor(seconds/60))+':'+pad(Math.floor(seconds)%60);
+function announce(message) {
+  ui('toast').textContent=message;ui('toast').classList.add('visible');
+  clearTimeout(toastTimer);toastTimer=setTimeout(()=>ui('toast').classList.remove('visible'),2400);
 }
-function normalize(vector) {
- const length = Math.hypot(...vector) || 1;
- return vector.map(value=>value/length);
-}
-function cross(a,b) { return [a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]]; }
-function dot(a,b) { return a[0]*b[0]+a[1]*b[1]+a[2]*b[2]; }
-function cameraMatrix(eye,target) {
- const backward=normalize(eye.map((value,index)=>value-target[index]));
- const right=normalize(cross([0,1,0],backward));
- const up=cross(backward,right);
- return new Float32Array([right[0],up[0],backward[0],0,right[1],up[1],backward[1],0,right[2],up[2],backward[2],0,-dot(right,eye),-dot(up,eye),-dot(backward,eye),1]);
-}
-function perspective(aspect) {
- const near=.07, far=150, focal=1/Math.tan(Math.PI/5.4);
- return new Float32Array([focal/aspect,0,0,0,0,focal,0,0,0,0,(far+near)/(near-far),-1,0,0,2*far*near/(near-far),0]);
-}
-function modelMatrix(x,y,z,scaleX,scaleY,scaleZ,rotation=0) {
- const cosine=Math.cos(rotation), sine=Math.sin(rotation);
- return new Float32Array([cosine*scaleX,0,-sine*scaleX,0,0,scaleY,0,0,sine*scaleZ,0,cosine*scaleZ,0,x,y,z,1]);
-}
-function triangle(vertices,a,b,c,color) {
- const edge1=b.map((value,index)=>value-a[index]);
- const edge2=c.map((value,index)=>value-a[index]);
- const normal=normalize(cross(edge1,edge2));
- for (const point of [a,b,c]) vertices.push(...point,...normal,...color);
-}
-function box(vertices,x,y,z,width,height,depth,color) {
- const points=[[-1,-1,-1],[1,-1,-1],[1,1,-1],[-1,1,-1],[-1,-1,1],[1,-1,1],[1,1,1],[-1,1,1]].map(p=>[x+p[0]*width/2,y+p[1]*height/2,z+p[2]*depth/2]);
- for (const face of [[0,3,2,1],[4,5,6,7],[0,4,7,3],[1,2,6,5],[3,7,6,2],[0,1,5,4]]) {
-  triangle(vertices,points[face[0]],points[face[1]],points[face[2]],color);
-  triangle(vertices,points[face[0]],points[face[2]],points[face[3]],color);
- }
-}
-function sphereVertices() {
- const vertices=[],segments=12,rings=8;
- const point=(latitude,longitude)=>[Math.sin(latitude)*Math.cos(longitude),Math.cos(latitude),Math.sin(latitude)*Math.sin(longitude)];
- for(let row=0;row<rings;row++) for(let column=0;column<segments;column++) {
-  const latitude=row*Math.PI/rings, nextLatitude=(row+1)*Math.PI/rings;
-  const longitude=column*2*Math.PI/segments, nextLongitude=(column+1)*2*Math.PI/segments;
-  triangle(vertices,point(latitude,longitude),point(nextLatitude,nextLongitude),point(nextLatitude,longitude),[1,1,1]);
-  triangle(vertices,point(latitude,longitude),point(latitude,nextLongitude),point(nextLatitude,nextLongitude),[1,1,1]);
- }
- return vertices;
-}
-function wedgeVertices() {
- const vertices=[],a=[-.43,-.2,.32],b=[.43,-.2,.32],c=[0,-.2,-.48];
- const top=p=>[p[0],.2,p[2]],color=[1,1,1];
- triangle(vertices,top(a),top(b),top(c),color);
- triangle(vertices,c,b,a,color);
- for(const [p,q] of [[a,b],[b,c],[c,a]]) {
-  triangle(vertices,p,top(p),top(q),color);
-  triangle(vertices,p,top(q),q,color);
- }
- return vertices;
-}
-function createRenderer(context) {
- const vertexSource=`
-  attribute vec3 aPosition; attribute vec3 aNormal; attribute vec3 aColor;
-  uniform mat4 uViewProjection; uniform mat4 uModel; uniform vec3 uColor;
-  varying vec3 vPosition; varying vec3 vColor; varying vec3 vNormal;
-  void main() {
-   vec4 world=uModel*vec4(aPosition,1.0);
-   vPosition=world.xyz; vColor=aColor*uColor;
-   vec3 scaleSquared=vec3(dot(uModel[0].xyz,uModel[0].xyz),dot(uModel[1].xyz,uModel[1].xyz),dot(uModel[2].xyz,uModel[2].xyz));
-   vNormal=normalize(mat3(uModel)*(aNormal/scaleSquared));
-   gl_Position=uViewProjection*world;
-  }`;
- const fragmentSource=`
-  precision mediump float;
-  uniform vec3 uEye; varying vec3 vPosition; varying vec3 vColor; varying vec3 vNormal;
-  void main() {
-   vec3 normal=normalize(vNormal);
-   float light=.64+.36*max(dot(normal,normalize(vec3(-.4,.9,.3))),0.0);
-   vec3 color=vColor*light;
-   float fog=smoothstep(16.0,65.0,length(vPosition-uEye));
-   gl_FragColor=vec4(mix(color,vec3(.78,.85,.75),fog*.78),1.0);
-  }`;
- function compile(type,source) {
-  const shader=context.createShader(type);
-  context.shaderSource(shader,source); context.compileShader(shader);
-  if(!context.getShaderParameter(shader,context.COMPILE_STATUS)) throw new Error(context.getShaderInfoLog(shader));
-  return shader;
- }
- const program=context.createProgram();
- context.attachShader(program,compile(context.VERTEX_SHADER,vertexSource));
- context.attachShader(program,compile(context.FRAGMENT_SHADER,fragmentSource));
- context.linkProgram(program);
- if(!context.getProgramParameter(program,context.LINK_STATUS)) throw new Error(context.getProgramInfoLog(program));
- context.useProgram(program); context.enable(context.DEPTH_TEST);
- const position=context.getAttribLocation(program,'aPosition');
- const normal=context.getAttribLocation(program,'aNormal');
- const color=context.getAttribLocation(program,'aColor');
- for(const attribute of [position,normal,color]) context.enableVertexAttribArray(attribute);
- const uniforms={};
- for(const name of ['uViewProjection','uModel','uColor','uEye']) uniforms[name]=context.getUniformLocation(program,name);
- function mesh(vertices) {
-  const buffer=context.createBuffer();
-  context.bindBuffer(context.ARRAY_BUFFER,buffer);
-  context.bufferData(context.ARRAY_BUFFER,new Float32Array(vertices),context.STATIC_DRAW);
-  return {buffer,count:vertices.length/9};
- }
- function draw(mesh,model,tint=[1,1,1]) {
-  context.bindBuffer(context.ARRAY_BUFFER,mesh.buffer);
-  context.vertexAttribPointer(position,3,context.FLOAT,false,36,0);
-  context.vertexAttribPointer(normal,3,context.FLOAT,false,36,12);
-  context.vertexAttribPointer(color,3,context.FLOAT,false,36,24);
-  context.uniformMatrix4fv(uniforms.uModel,false,model);
-  context.uniform3fv(uniforms.uColor,tint);
-  context.drawArrays(context.TRIANGLES,0,mesh.count);
- }
- const cubeData=[]; box(cubeData,0,0,0,1,1,1,[1,1,1]);
- return {mesh,draw,uniforms,sphere:mesh(sphereVertices()),cube:mesh(cubeData),wedge:mesh(wedgeVertices())};
-}
-function solid(x,z,radius=PLAYER_RADIUS) {
- for(let row=Math.floor((z-radius)/TILE);row<=Math.floor((z+radius)/TILE);row++) {
-  for(let column=Math.floor((x-radius)/TILE);column<=Math.floor((x+radius)/TILE);column++) {
-   if(maze.grid[row]?.[column]!==0) return true;
-  }
- }
- return false;
-}
-function buildWorld() {
- const vertices=[],size=maze.size*TILE;
- box(vertices,size/2,-.13,size/2,size+80,.2,size+80,[.67,.76,.52]);
- box(vertices,size/2,-.035,size/2,size,.1,size,[.88,.84,.67]);
- for(let row=0;row<maze.size;row++) for(let column=0;column<maze.size;column++) {
-  const x=(column+.5)*TILE,z=(row+.5)*TILE;
-  if(maze.grid[row][column]) {
-   const variation=((row*31+column*17)%7)*.009;
-   box(vertices,x,.09,z,TILE,.18,TILE,[.45,.52,.32]);
-   box(vertices,x,WALL_HEIGHT/2,z,TILE-.025,WALL_HEIGHT,TILE-.025,[.27+variation,.46+variation,.25]);
-   box(vertices,x,WALL_HEIGHT+.04,z,TILE-.01,.12,TILE-.01,[.46+variation,.62+variation,.32]);
-   // The shallow blocks create a clipped hedge silhouette.
-   if((row+column)%3===0) box(vertices,x+.25,WALL_HEIGHT+.13,z-.3,TILE*.65,.12,TILE*.6,[.48,.64,.34]);
-  } else {
-   box(vertices,x,.025,z,TILE-.08,.025,TILE-.08,(row+column)%2?[.9,.865,.715]:[.87,.83,.67]);
-   box(vertices,x-TILE*.45,.043,z,TILE*.06,.012,TILE*.88,[.78,.77,.58]);
-  }
- }
- // A few trees outside the boundary give the garden a horizon.
- for(let index=0;index<16;index++) {
-  const angle=index*Math.PI*2/16;
-  const x=size/2+Math.cos(angle)*(size*.75+5),z=size/2+Math.sin(angle)*(size*.75+5);
-  box(vertices,x,1.8,z,.4,3.6,.4,[.42,.32,.2]);
-  box(vertices,x,3.5,z,3.1,2.3,3.1,[.34,.52,.29]);
-  box(vertices,x+.2,4.7,z,2.1,1.1,2.1,[.44,.61,.34]);
- }
- if(worldMesh) gl.deleteBuffer(worldMesh.buffer);
- worldMesh=renderer.mesh(vertices);
-}
-function newLevel() {
- maze=createMaze(settings.difficulty,level);
- cheeses=maze.cheeses.map(point=>({...point,eaten:false}));
- player.x=1.5*TILE; player.z=1.5*TILE; player.pitch=0;
- player.yaw=maze.grid[1][2]===0?Math.PI/2:Math.PI;
- player.facing=player.yaw;
- elapsed=0; hints=3; hintPath=[]; walkPhase=0;
- clearInput(); buildWorld(); updateHud(); drawMap();
-}
-function updateHud() {
- const count=cheeses.filter(cheese=>cheese.eaten).length;
- element('collected').textContent=count; element('total').textContent=cheeses.length;
- element('level').textContent=`第 ${level} 關`;
- element('goal').textContent=count===cheeses.length?'芝士集齊了！前往藍色的家。':'收集所有芝士，再走到藍色的家。';
- element('hintCount').textContent=hints;
- element('hintButton').disabled=hints===0||status!=='playing';
- element('cameraButton').textContent=settings.camera==='third'?'第三人稱 · V':'第一人稱 · V';
- element('reticle').style.display=settings.camera==='first'?'block':'none';
- const seconds=Math.floor(elapsed);
- element('timer').textContent=`${String(Math.floor(seconds/60)).padStart(2,'0')}:${String(seconds%60).padStart(2,'0')}`;
-}
-function notify(message) {
- element('toast').textContent=message;
- element('toast').classList.add('visible'); toastUntil=performance.now()+2700;
-}
-function beep(frequency=750) {
- if(!settings.sound) return;
- try {
-  audioContext??=new (window.AudioContext||window.webkitAudioContext)();
-  audioContext.resume();
-  const oscillator=audioContext.createOscillator(),gain=audioContext.createGain();
-  oscillator.connect(gain);gain.connect(audioContext.destination);
-  oscillator.frequency.value=frequency;gain.gain.setValueAtTime(.08,audioContext.currentTime);
-  gain.gain.exponentialRampToValueAtTime(.001,audioContext.currentTime+.2);
-  oscillator.start();oscillator.stop(audioContext.currentTime+.2);
- } catch { /* Audio is optional if the browser blocks it. */ }
+function tone(frequency,duration=.13) {
+  if(!sound)return;
+  try {
+    audioContext??=new (window.AudioContext||window.webkitAudioContext)();
+    audioContext.resume().catch(()=>{});
+    const wave=audioContext.createOscillator(),gain=audioContext.createGain();
+    wave.type='sine';wave.frequency.value=frequency;wave.connect(gain);gain.connect(audioContext.destination);
+    gain.gain.setValueAtTime(.075,audioContext.currentTime);
+    gain.gain.exponentialRampToValueAtTime(.001,audioContext.currentTime+duration);
+    wave.start();wave.stop(audioContext.currentTime+duration);
+  }catch{/* Sound is optional. */}
 }
 function clearInput() {
- input.keys.clear();input.joystickX=0;input.joystickY=0;input.drag=null;input.joystickPointer=null;
- element('stick').style.transform='translate(0,0)';
+  input.hoverX=null;
+  if(scene&&document.pointerLockElement===scene)document.exitPointerLock();
+  input.keys.clear();input.joyId=input.lookId=null;input.joyX=input.joyY=0;motion.pace=0;
+  ui('stick').style.transform='';
 }
-function resume() {
- if(!renderer) return;
- status='playing';element('overlay').classList.add('hidden');clearInput();updateHud();
+function paintClock() {
+  const seconds=game.limit?Math.max(0,Math.ceil(game.limit-game.seconds)):Math.floor(game.seconds);
+  if(seconds===lastSecond)return;
+  lastSecond=seconds;
+  ui('timer').textContent=timeLabel(seconds);
+  ui('clockLabel').textContent=game.limit?'剩餘':'用時';
+  ui('clockReadout').classList.toggle('urgent',game.limit>0&&seconds<=30);
 }
-function pause() {
- if(status!=='playing') return;
- status='paused';clearInput();
- element('panelTitle').textContent='休息一下，芝士等你。';
- element('panelText').textContent='按繼續探險，回到剛才的位置。';
- element('setup').classList.add('hidden');element('resetButton').classList.remove('hidden');
- element('playButton').textContent='繼續探險 →';element('overlay').classList.remove('hidden');updateHud();
+function updateHud() {
+  const count=cheeses.filter(item=>item.eaten).length;
+  ui('gathered').textContent=count;ui('total').textContent=cheeses.length;
+  ui('score').textContent=game.score;ui('stageNumber').textContent='第 '+pad(game.level)+' 關';
+  ui('stageName').textContent=DIFFICULTIES[game.difficulty].name;
+  ui('meterFill').style.width=100*count/cheeses.length+'%';
+  paintClock();
+  ui('hintsLeft').textContent=game.hints;ui('hintBtn').disabled=game.hints<=0||game.status!=='play';
+  ui('pauseBtn').disabled=game.status!=='play';ui('viewLabel').textContent=game.view==='third'?'第三人稱':'第一人稱';
+  ui('reticle').hidden=game.view!=='first'||game.status!=='play';
+  ui('controls').hidden=game.status!=='play';ui('welcome').hidden=game.status!=='ready';
+  ui('viewBtn').setAttribute('aria-label',game.view==='third'?'切換至第一人稱':'切換至第三人稱');
 }
-function win() {
- status='won';clearInput();beep(1100);
- element('panelTitle').textContent='芝士滿載，平安回家！';
- element('panelText').textContent=`第 ${level} 關完成，收集了 ${cheeses.length} 塊芝士。用時 ${element('timer').textContent}。`;
- element('setup').classList.add('hidden');element('resetButton').classList.remove('hidden');
- element('playButton').textContent='下一個迷宮 →';element('overlay').classList.remove('hidden');updateHud();
-}
-function switchCamera() { settings.camera=settings.camera==='third'?'first':'third';player.pitch=0;updateHud(); }
-function hint() {
- if(status!=='playing'||hints===0) return;
- const start={x:Math.floor(player.x/TILE),y:Math.floor(player.z/TILE)};
- const targets=cheeses.filter(cheese=>!cheese.eaten);
- hintPath=findPath(maze.grid,start,targets.length?targets:[maze.exit]);
- hintUntil=elapsed+12;hints--;updateHud();notify('跟著金色路標走，路線會保留 12 秒。');
-}
-function updateMovement(delta) {
- let forward=(input.keys.has('w')||input.keys.has('arrowup')?1:0)-(input.keys.has('s')||input.keys.has('arrowdown')?1:0)-input.joystickY;
- let side=(input.keys.has('d')?1:0)-(input.keys.has('a')?1:0)+input.joystickX;
- const turn=(input.keys.has('arrowright')||input.keys.has('e')?1:0)-(input.keys.has('arrowleft')||input.keys.has('q')?1:0);
- player.yaw+=turn*delta*2.1;
- const length=Math.hypot(forward,side);
- if(length>1) {forward/=length;side/=length;}
- const speed=(input.keys.has('shift')?3.9:2.75)*delta;
- const dx=(Math.sin(player.yaw)*forward+Math.cos(player.yaw)*side)*speed;
- const dz=(-Math.cos(player.yaw)*forward+Math.sin(player.yaw)*side)*speed;
- // Axis-by-axis collision lets the mouse slide along walls without cutting corners.
- if(!solid(player.x+dx,player.z)) player.x+=dx;
- if(!solid(player.x,player.z+dz)) player.z+=dz;
- if(length>.08) { player.facing=Math.atan2(dx,-dz);walkPhase+=delta*13; }
- for(const cheese of cheeses) {
-  if(!cheese.eaten&&Math.hypot(player.x-(cheese.x+.5)*TILE,player.z-(cheese.y+.5)*TILE)<.67) {
-   cheese.eaten=true;beep(650+cheeses.filter(item=>item.eaten).length*80);updateHud();
-   notify(cheeses.every(item=>item.eaten)?'全部芝士已收集！回家啦 🏡':'好味！收集到一塊芝士 🧀');
+let cat, holes, hidden, grace, catMesh, holeMesh;
+function resetHunt(){
+  const route=findPath(maze.grid,maze.start,[maze.exit]);
+  const spawn=route[Math.min(14,route.length-1)];
+  cat={x:CELL_CENTER(spawn.x),z:CELL_CENTER(spawn.y),yaw:0,next:null,previous:null,mode:"patrol",cooldown:6,remaining:0,watch:0,avoid:null};
+  holes=[];hidden=false;grace=4;
+  for(let y=1;y<maze.size;y++)for(let x=1;x<maze.size;x++){
+    if(maze.grid[y][x]||cheeses.some(c=>c.x===x&&c.y===y)||[maze.start,maze.exit,...holes].some(p=>Math.hypot(x-p.x,y-p.y)<4))continue;
+    holes.push({x,y});
   }
- }
- const exitDistance=Math.hypot(player.x-(maze.exit.x+.5)*TILE,player.z-(maze.exit.y+.5)*TILE);
- if(exitDistance<.72&&cheeses.every(cheese=>cheese.eaten)) win();
- if(hintPath.length&&elapsed>hintUntil) hintPath=[];
+  if(catMesh)return;
+  const m=new Shape(),fur='#c97e44';
+  function oval(x,y,z,a,b,c,color){m.ellipsoid(x,y,z,a,b,c,color,12,8);}
+  oval(0,.48,.04,.30,.30,.53,fur);oval(0,.78,-.37,.34,.31,.29,fur);
+  for(const d of [-1,1]){
+    oval(d*.22,1.04,-.36,.108,.22,.09,fur);oval(d*.22,1.06,-.43,.061,.14,.03,'#e6a394');
+    oval(d*.13,.80,-.62,.045,.055,.026,'#253c37');oval(d*.09,.68,-.62,.11,.08,.065,'#f4dbc4');
+    for(const z of [-.24,.32])oval(d*.21,.20,z,.10,.20,.12,fur);
+  }
+  oval(0,.72,-.69,.045,.034,.026,'#925751');oval(0,.68,.52,.095,.40,.09,fur);
+  catMesh=view.mesh(m);const h=new Shape();h.ellipsoid(0,.04,0,.64,.04,.64,'#39aa9a',16,5);h.ellipsoid(0,.07,0,.50,.045,.50,'#263a36',16,5);holeMesh=view.mesh(h);
 }
-function drawMap() {
- const context=mapContext,size=mapCanvas.width,cell=size/maze.size;
- context.fillStyle='#eee7ce';context.fillRect(0,0,size,size);
- for(let row=0;row<maze.size;row++) for(let column=0;column<maze.size;column++) {
-  if(maze.grid[row][column]) {context.fillStyle='#4a6740';context.fillRect(column*cell,row*cell,cell+.3,cell+.3);}
- }
- if(hintPath.length) {
-  context.strokeStyle='#e1a42e';context.lineWidth=cell*.2;context.lineCap='round';context.lineJoin='round';context.beginPath();
-  hintPath.forEach((point,index)=>{const x=(point.x+.5)*cell,y=(point.y+.5)*cell;if(index===0)context.moveTo(x,y);else context.lineTo(x,y);});context.stroke();
- }
- for(const cheese of cheeses) if(!cheese.eaten) {
-  context.fillStyle='#d99b0c';context.beginPath();context.arc((cheese.x+.5)*cell,(cheese.y+.5)*cell,cell*.25,0,Math.PI*2);context.fill();
- }
- context.fillStyle=cheeses.every(item=>item.eaten)?'#47bedb':'#72a5b5';
- context.fillRect((maze.exit.x+.2)*cell,(maze.exit.y+.2)*cell,cell*.6,cell*.6);
- context.save();context.translate(player.x/TILE*cell,player.z/TILE*cell);context.rotate(player.yaw);
- context.beginPath();context.moveTo(0,-cell*.49);context.lineTo(cell*.31,cell*.32);context.lineTo(0,cell*.15);context.lineTo(-cell*.31,cell*.32);context.closePath();
- context.fillStyle='#e57250';context.strokeStyle='#fff9e9';context.lineWidth=cell*.09;context.fill();context.stroke();context.restore();
+function canSpotMouse() {
+  const dx=mouse.x-cat.x, dz=mouse.z-cat.z;
+  if(Math.hypot(dx,dz)>3*TILE)return false;
+  const x=Math.floor(cat.x/TILE), y=Math.floor(cat.z/TILE);
+  const mx=Math.floor(mouse.x/TILE), my=Math.floor(mouse.z/TILE);
+  if(x!==mx&&y!==my)return false;
+  if(x===mx){
+    for(let row=Math.min(y,my);row<=Math.max(y,my);row++)if(maze.grid[row][x])return false;
+  }else{
+    for(let col=Math.min(x,mx);col<=Math.max(x,mx);col++)if(maze.grid[y][col])return false;
+  }
+  return true;
 }
-function drawPart(mesh,x,y,z,sx,sy,sz,color,rotation=0) {
- renderer.draw(mesh,modelMatrix(x,y,z,sx,sy,sz,rotation),color);
+function breakOff(){
+  cat.mode='patrol';cat.watch=0;cat.cooldown=10+Math.random()*4;
+  cat.avoid={x:Math.floor(mouse.x/TILE),y:Math.floor(mouse.z/TILE)};
 }
-function drawMouse(time) {
- const yaw=-player.facing;
- const bob=reducedMotion?0:Math.sin(walkPhase*2)*.025;
- function part(x,y,z,sx,sy,sz,color) {
-  const worldX=player.x+Math.cos(yaw)*x+Math.sin(yaw)*z;
-  const worldZ=player.z-Math.sin(yaw)*x+Math.cos(yaw)*z;
-  drawPart(renderer.sphere,worldX,y+bob,worldZ,sx,sy,sz,color,yaw);
- }
- part(0,.35,.08,.29,.27,.43,[.65,.62,.57]);
- part(0,.45,-.32,.25,.23,.28,[.76,.72,.65]);
- for(const side of [-1,1]) {
-  part(side*.21,.69,-.28,.145,.175,.085,[.72,.68,.63]);
-  part(side*.21,.7,-.35,.10,.125,.025,[.89,.61,.59]);
-  part(side*.16,.51,-.51,.043,.05,.035,[.08,.10,.08]);
-  part(side*.17,.53,-.535,.012,.014,.009,[1,.99,.91]);
-  part(side*.20,.13,-.17,.09,.08,.14,[.84,.60,.55]);
-  part(side*.20,.12,.32,.10,.08,.15,[.84,.60,.55]);
- }
- part(0,.39,-.60,.065,.052,.05,[.85,.47,.49]);
- for(let index=0;index<8;index++) {
-  part(Math.sin(index*.5+time*2)*.09,.16-index*.006,.47+index*.075,.032,.032,.068,[.8,.55,.5]);
- }
+function patrolStep(x,y){
+  let options=[[1,0],[-1,0],[0,1],[0,-1]].map(([dx,dy])=>({x:x+dx,y:y+dy})).filter(p=>maze.grid[p.y]?.[p.x]===0);
+  if(cat.avoid&&cat.cooldown>7){
+    const dist=p=>Math.abs(p.x-cat.avoid.x)+Math.abs(p.y-cat.avoid.y);
+    const best=Math.max(...options.map(dist));options=options.filter(p=>dist(p)===best);
+  }
+  if(options.length>1&&cat.previous)options=options.filter(p=>p.x!==cat.previous.x||p.y!==cat.previous.y);
+  return options[Math.floor(Math.random()*options.length)];
 }
-function drawCheese(cheese,time) {
- const x=(cheese.x+.5)*TILE,z=(cheese.y+.5)*TILE;
- const rotation=reducedMotion?0:time*.75;
- const height=.46+(reducedMotion?0:Math.sin(time*2+cheese.x)*.065);
- drawPart(renderer.sphere,x,.06,z,.46,.025,.4,[.72,.70,.48]);
- drawPart(renderer.wedge,x,height,z,1,1,1,[1,.77,.22],rotation);
- // Flattened dark ellipsoids sit just above the cheese's faces as holes.
- for(const hole of [[-.12,.16,.065],[.12,-.08,.08],[.18,.21,.046]]) {
-  const hx=x+Math.cos(rotation)*hole[0]+Math.sin(rotation)*hole[1];
-  const hz=z-Math.sin(rotation)*hole[0]+Math.cos(rotation)*hole[1];
-  drawPart(renderer.sphere,hx,height+.205,hz,hole[2],.008,hole[2],[.76,.45,.08]);
- }
- const frontX=x+Math.sin(rotation)*.325,frontZ=z+Math.cos(rotation)*.325;
- drawPart(renderer.sphere,frontX,height,frontZ,.085,.07,.008,[.76,.45,.08],rotation);
+function chase(dt){
+  const inside=holes.some(p=>Math.hypot(mouse.x-CELL_CENTER(p.x),mouse.z-CELL_CENTER(p.y))<.58);
+  if(inside&&!hidden){announce('已躲入鼠洞，等貓走遠再出來！');breakOff();}
+  if(hidden&&!inside)grace=1.5;
+  hidden=inside;grace=Math.max(0,grace-dt);
+  cat.cooldown=Math.max(0,cat.cooldown-dt);
+  if(gear.catGone)return;
+  const seen=!hidden&&!grace&&canSpotMouse();
+  if(cat.mode==='chase'){
+    cat.remaining-=dt;
+    if(!seen||cat.remaining<=0)breakOff();
+  }else{
+    cat.watch=seen&&!cat.cooldown?cat.watch+dt:0;
+    if(cat.watch>=.65){
+      cat.mode='chase';cat.remaining=3.5;cat.watch=0;announce('貓望見你了！轉個彎就能甩掉牠。');
+    }
+  }
+  if(cat.mode==='chase'){
+    // A clear straight corridor lets the cat approach without crossing a wall.
+    cat.next={x:mouse.x,z:mouse.z};
+  }else if(cat.wasChasing||!cat.next){
+    const x=Math.floor(cat.x/TILE),y=Math.floor(cat.z/TILE);
+    const cx=CELL_CENTER(x),cz=CELL_CENTER(y);
+    if(Math.hypot(cx-cat.x,cz-cat.z)>.01)cat.next={x:cx,z:cz};
+    else{
+      const p=patrolStep(x,y);cat.previous={x,y};
+      cat.next={x:CELL_CENTER(p.x),z:CELL_CENTER(p.y)};
+    }
+  }
+  cat.wasChasing=cat.mode==='chase';
+  const dx=cat.next.x-cat.x,dz=cat.next.z-cat.z,d=Math.hypot(dx,dz);
+  const step=Math.min(d,dt*(cat.wasChasing?2.15:1.65));
+  if(d>.0001){cat.x+=dx/d*step;cat.z+=dz/d*step;cat.yaw=Math.atan2(dx,-dz);}
+  if(d<=step+.0001)cat.next=null;
+  if(cat.wasChasing&&Math.hypot(cat.x-mouse.x,cat.z-mouse.z)<.48)openMenu('caught');
 }
-function drawExit(time) {
- const x=(maze.exit.x+.5)*TILE,z=(maze.exit.y+.5)*TILE,open=cheeses.every(item=>item.eaten);
- const color=open?[.38,.78,.81]:[.45,.58,.57];
- drawPart(renderer.cube,x,.05,z,1.7,.08,1.7,[.49,.67,.65]);
- drawPart(renderer.cube,x-.50,.61,z,.19,1.2,.35,color);
- drawPart(renderer.cube,x+.50,.61,z,.19,1.2,.35,color);
- drawPart(renderer.cube,x,1.24,z,1.2,.24,.4,color);
- drawPart(renderer.sphere,x,1.55,z,.14,.14,.14,open?[1,.88,.37]:[.66,.70,.6]);
- if(open) for(let index=0;index<6;index++) {
-  const angle=time+index*Math.PI/3;
-  drawPart(renderer.sphere,x+Math.cos(angle)*.7,.2+(time*.4+index*.24)%1.5,z+Math.sin(angle)*.7,.035,.035,.035,[.71,.94,.89]);
- }
+const gear={items:[],boostEnd:0,stuckEnd:0,armed:false,catGone:false,burstEnd:0};
+function placeItems(){
+  const reserved=new Set([maze.exit,maze.start,fitToCell(cat),...cheeses,...holes].map(p=>key(p.x,p.y)));
+  const cells=[];
+  for(let y=1;y<maze.size-1;y++)for(let x=1;x<maze.size-1;x++){
+    if(maze.grid[y][x]===0&&!reserved.has(key(x,y))&&Math.abs(x-maze.start.x)+Math.abs(y-maze.start.y)>3)cells.push({x,y});
+  }
+  const items=[];
+  function place(kind,count){
+    while(count-->0&&cells.length){
+      const i=Math.floor(Math.random()*cells.length),cell=cells[i];
+      cells[i]=cells[cells.length-1];cells.pop();items.push({...cell,kind});
+    }
+  }
+  place('potion',Math.floor(maze.size/5));place('trap',Math.floor(maze.size/6));
+  if(Math.random()<.005)place('blaster',1);
+  return items;
 }
-function cameraPosition() {
- const sine=Math.sin(player.yaw),cosine=Math.cos(player.yaw);
- if(settings.camera==='first') {
-  const eye=[player.x,.66,player.z];
-  return {eye,target:[eye[0]+sine,eye[1]+Math.tan(player.pitch),eye[2]-cosine]};
- }
- // Stop the follow camera before a hedge. It rises when squeezed into a corner.
- let distance=.25;
- for(let step=.3;step<=2.7;step+=.07) {
-  if(solid(player.x-sine*step,player.z+cosine*step,.12)) break;
-  distance=step;
- }
- const eye=[player.x-sine*distance,1.6+distance*.22-player.pitch,player.z+cosine*distance];
- return {eye,target:[player.x+sine*.32,.37,player.z-cosine*.32]};
+function paintGear(){
+  const stuck=Math.ceil(gear.stuckEnd-game.seconds),boost=Math.ceil(gear.boostEnd-game.seconds);
+  const label=[stuck>0?'被夾住 '+stuck+' 秒':'',boost>0?'加速 '+boost+' 秒':''].filter(Boolean).join(' · ');
+  const status=ui('gearStatus');
+  if(status.textContent!==label){status.textContent=label;status.hidden=!label;}
+  ui('fireBtn').hidden=!gear.armed;
+  ui('lookLabel').hidden=gear.armed;
 }
-function render(time) {
- const pixelRatio=Math.min(window.devicePixelRatio||1,1.75);
- const width=Math.round(sceneCanvas.clientWidth*pixelRatio),height=Math.round(sceneCanvas.clientHeight*pixelRatio);
- if(sceneCanvas.width!==width||sceneCanvas.height!==height) {sceneCanvas.width=width;sceneCanvas.height=height;}
- gl.viewport(0,0,width,height);gl.clearColor(.78,.85,.75,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
- const camera=cameraPosition();
- gl.uniformMatrix4fv(renderer.uniforms.uViewProjection,false,multiply(perspective(width/height),cameraMatrix(camera.eye,camera.target)));
- gl.uniform3fv(renderer.uniforms.uEye,camera.eye);
- renderer.draw(worldMesh,modelMatrix(0,0,0,1,1,1));
- for(const cheese of cheeses) if(!cheese.eaten) drawCheese(cheese,time);
- drawExit(time);
- if(settings.camera==='third') drawMouse(time);
- for(const point of hintPath) drawPart(renderer.sphere,(point.x+.5)*TILE,.085,(point.y+.5)*TILE,.13,.045,.13,[1,.72,.19]);
+function collectItem(){
+  const p=gear.items.find(item=>!item.used&&Math.hypot(mouse.x-CELL_CENTER(item.x),mouse.z-CELL_CENTER(item.y))<.57);
+  if(!p)return;
+  p.used=true;mapNext=0;
+  if(p.kind==='potion'){gear.boostEnd=game.seconds+5;announce('加速藥水！跑速提升 60%，持續 5 秒。');tone(780);}
+  else if(p.kind==='trap'){gear.stuckEnd=game.seconds+2;motion.pace=0;announce('踩中捕鼠夾！兩秒後可再移動。');tone(240);}
+  else{gear.armed=true;announce('拾到泡泡槍！與貓同一通道、相距三格內可發射。');tone(925);}
+  paintGear();
 }
-function frame(timestamp) {
- const delta=Math.min((timestamp-lastFrame)/1000,.04);lastFrame=timestamp;
- if(status==='playing') {elapsed+=delta;updateMovement(delta);updateHud();}
- if(timestamp>toastUntil) element('toast').classList.remove('visible');
- render(timestamp/1000);drawMap();requestAnimationFrame(frame);
+function fireBubble(){
+  if(game.status!=='play'||!gear.armed||gear.catGone)return;
+  if(!canSpotMouse()){announce('貓在射程外：同一通道、三格內才可發射。');return;}
+  gear.armed=false;gear.catGone=true;gear.burstEnd=game.seconds+.8;mapNext=0;
+  announce('命中！貓咪退場，這一關安全了。');tone(880);paintGear();
+}
+function loadMaze(regenerate=true) {
+  clearInput();clearTimeout(toastTimer);ui('toast').classList.remove('visible');
+  if(regenerate) {
+    maze=createMaze(game.difficulty,game.level);
+    const visibleFirst=maze.grid[1][2]===0?{x:3,y:1}:{x:1,y:3};
+    if(!maze.cheeses.some(p=>p.x===visibleFirst.x&&p.y===visibleFirst.y))maze.cheeses[0]=visibleFirst;
+    for(const mesh of landscape)view.release(mesh);
+    landscape=makeLandscape(view,maze);
+  }
+  cheeses=maze.cheeses.map(cell=>({...cell,eaten:false}));
+  mouse.x=CELL_CENTER(maze.start.x);mouse.z=CELL_CENTER(maze.start.y);
+  mouse.yaw=maze.grid[1][2]===0?Math.PI/2:Math.PI;
+  mouse.x+=Math.sin(mouse.yaw)*.68;mouse.z-=Math.cos(mouse.yaw)*.68;
+  mouse.bodyYaw=mouse.yaw;mouse.pitch=0;motion.stride=0;
+  game.seconds=0;game.steps=0;game.hints=3;game.route=[];game.routeEnds=0;
+  resetHunt();
+  if(regenerate)maze.items=placeItems();
+  Object.assign(gear,{items:maze.items.map(p=>({...p,used:false})),boostEnd:0,stuckEnd:0,armed:false,catGone:false,burstEnd:0});paintGear();
+  game.score=game.levelStartScore;lastSecond=-1;mapNext=0;
+  updateHud();paintMap(ui('minimap'));
+}
+function play() {
+  game.status='play';clearInput();lastTick=performance.now();clockOrigin=lastTick-game.seconds*1000;updateHud();scene.focus({preventScroll:true});
+}
+// Sample the real clock when changing state as well as on animation frames.
+function syncClock(now) {
+  if(game.status!=='play')return false;
+  const elapsed=Math.max(game.seconds,(now-clockOrigin)/1000);
+  game.seconds=game.limit?Math.min(game.limit,elapsed):elapsed;
+  paintClock();
+  if(!game.limit||game.seconds<game.limit)return true;
+  tone(245,.23);openMenu('lost');return false;
+}
+function openMenu(state) {
+  if(state==='paused'&&!syncClock(performance.now()))return;
+  clearInput();game.status=state;updateHud();
+  ui('menuLabel').textContent='第 '+pad(game.level)+' 關 · '+DIFFICULTIES[game.difficulty].name;
+  const count=cheeses.filter(c=>c.eaten).length;
+  const content={
+    caught:['被貓捉到了！','下次留意地圖上的紅點，走進青綠色鼠洞就能避開貓。','再試同一關 →'],
+    won:['芝士收齊，返到屋企！','帶齊 '+count+' 塊芝士回家，用時 '+timeLabel(game.seconds)+'。','下一個迷宮 →'],
+    lost:['時間到了！','你收集了 '+count+' / '+cheeses.length+' 塊芝士。再試一次，芝士仍在原來的位置。','再試同一關 →'],
+    paused:['遊戲已暫停',game.limit?'倒數已暫停，繼續時由 '+timeLabel(Math.ceil(game.limit-game.seconds))+' 開始。':'你的老鼠會留在原位。','繼續探險 →']
+  }[state];
+  ui('menuTitle').textContent=content[0];ui('menuMessage').textContent=content[1];ui('menuAction').textContent=content[2];
+  ui('replay').hidden=state==='lost';ui('result').hidden=state!=='won';
+  if(state==='won')ui('result').textContent='總分 '+game.score+'　·　此難度最高 '+(best[game.difficulty]||0)+' 分';
+  ui('menu').showModal();ui('menuAction').focus({preventScroll:true});
+}
+function finish() {
+  const bonus=Math.max(0,500-Math.floor(game.seconds)*2-game.steps*3);
+  game.score+=bonus;
+  best[game.difficulty]=Math.max(Number(best[game.difficulty])||0,game.score);
+  try{localStorage.setItem('cheese-trail-bests-v1',JSON.stringify(best));}catch{}
+  tone(830,.2);setTimeout(()=>tone(1100,.24),120);openMenu('won');
+}
+function toggleView() {
+  game.view=game.view==='third'?'first':'third';mouse.pitch=0;updateHud();
+}
+function blocked(x,z,r=.60) {
+  for(let row=Math.floor((z-r)/TILE);row<=Math.floor((z+r)/TILE);row++){
+    for(let col=Math.floor((x-r)/TILE);col<=Math.floor((x+r)/TILE);col++){
+      if(maze.grid[row]?.[col]===0)continue;
+      const nx=clamp(x,col*TILE,(col+1)*TILE),nz=clamp(z,row*TILE,(row+1)*TILE);
+      if((x-nx)**2+(z-nz)**2<r*r)return true;
+    }
+  }
+  return false;
+}
+function updateMotion(dt) {
+  const pressed=(...keys)=>keys.some(key=>input.keys.has(key))?1:0;
+  mouse.yaw+=dt*2.13*(pressed('arrowright','e')-pressed('arrowleft','q'));
+  if(game.seconds<gear.stuckEnd){motion.pace=0;return;}
+  let forward=pressed('w','arrowup')-pressed('s','arrowdown')-input.joyY;
+  let side=pressed('d')-pressed('a')+input.joyX;
+  const power=Math.hypot(forward,side);
+  if(power<.06){motion.pace=0;return;}
+  if(power>1){forward/=power;side/=power;}
+  const speed=(pressed('shift')?4.25:3.05)*(game.seconds<gear.boostEnd?1.6:1)*dt;
+  const dx=(Math.sin(mouse.yaw)*forward+Math.cos(mouse.yaw)*side)*speed;
+  const dz=(-Math.cos(mouse.yaw)*forward+Math.sin(mouse.yaw)*side)*speed;
+  const oldCell=fitToCell(mouse),oldX=mouse.x,oldZ=mouse.z;
+  if(!blocked(mouse.x+dx,mouse.z))mouse.x+=dx;
+  if(!blocked(mouse.x,mouse.z+dz))mouse.z+=dz;
+  collectItem();
+  const travel=Math.hypot(mouse.x-oldX,mouse.z-oldZ);
+  motion.pace=clamp(travel/(3.05*dt||1),0,1);
+  const direction=Math.atan2(dx,-dz);
+  const angle=Math.atan2(Math.sin(direction-mouse.bodyYaw),Math.cos(direction-mouse.bodyYaw));
+  mouse.bodyYaw+=angle*Math.min(1,dt*14);motion.stride+=travel*8;
+  const cell=fitToCell(mouse);
+  if(cell.x!==oldCell.x||cell.y!==oldCell.y)game.steps++;
+  for(const cheese of cheeses){
+    if(cheese.eaten||Math.hypot(mouse.x-CELL_CENTER(cheese.x),mouse.z-CELL_CENTER(cheese.y))>.69)continue;
+    cheese.eaten=true;game.score+=100;game.route=[];
+    const count=cheeses.filter(item=>item.eaten).length;
+    tone(570+count*60);announce(count===cheeses.length?'芝士收齊！跟地圖去藍色小屋。':'🧀  芝士 +100');updateHud();mapNext=0;
+  }
+  if(cheeses.every(item=>item.eaten)&&Math.hypot(mouse.x-CELL_CENTER(maze.exit.x),mouse.z-CELL_CENTER(maze.exit.y))<.77)finish();
+}
+function hint() {
+  if(game.hints<=0||game.status!=='play')return;
+  const targets=cheeses.filter(c=>!c.eaten);
+  game.route=findPath(maze.grid,fitToCell(mouse),targets.length?targets:[maze.exit]);
+  game.hints--;game.score=Math.max(0,game.score-20);game.routeEnds=game.seconds+12;
+  updateHud();mapNext=0;announce('跟住金色路點走 · 提示會顯示 12 秒');
+}
+function drawHouseMark(cx,cz,cell,ctx) {
+  ctx.fillStyle='#3f89a0';ctx.strokeStyle='#f2f6df';ctx.lineWidth=cell*.055;
+  ctx.beginPath();ctx.moveTo(cx,cz-cell*.39);ctx.lineTo(cx+cell*.39,cz-cell*.04);
+  ctx.lineTo(cx+cell*.28,cz-cell*.04);ctx.lineTo(cx+cell*.28,cz+cell*.30);
+  ctx.lineTo(cx-cell*.28,cz+cell*.30);ctx.lineTo(cx-cell*.28,cz-cell*.04);ctx.lineTo(cx-cell*.39,cz-cell*.04);
+  ctx.closePath();ctx.fill();ctx.stroke();
+}
+function paintMap(canvas) {
+  const ctx=canvas.getContext('2d'),w=canvas.width,margin=5,cell=(w-2*margin)/maze.size;
+  const center=i=>margin+(i+.5)*cell;
+  ctx.fillStyle='#dbe1c7';ctx.fillRect(0,0,w,w);
+  ctx.fillStyle='#f1ead1';ctx.fillRect(margin,margin,w-2*margin,w-2*margin);
+  for(let y=0;y<maze.size;y++)for(let x=0;x<maze.size;x++){
+    if(maze.grid[y][x]===0)continue;
+    ctx.fillStyle='#587452';ctx.fillRect(margin+x*cell,margin+y*cell,cell+.18,cell+.18);
+    if(maze.grid[y+1]?.[x]===0){ctx.fillStyle='#476848';ctx.fillRect(margin+x*cell,margin+(y+.89)*cell,cell+.1,cell*.11);}
+  }
+  if(game.route.length){
+    ctx.strokeStyle='#db9c31';ctx.lineWidth=cell*.18;ctx.lineCap='round';ctx.lineJoin='round';ctx.beginPath();
+    game.route.forEach((point,index)=>index?ctx.lineTo(center(point.x),center(point.y)):ctx.moveTo(center(point.x),center(point.y)));ctx.stroke();
+  }
+  for(const c of cheeses)if(!c.eaten){
+    ctx.beginPath();ctx.arc(center(c.x),center(c.y),cell*.255,0,TAU);
+    ctx.fillStyle='#efb63c';ctx.fill();ctx.strokeStyle='#b2791e';ctx.lineWidth=cell*.065;ctx.stroke();
+  }
+  for(const p of holes){ctx.fillStyle="#159587";ctx.fillRect(center(p.x)-cell*.32,center(p.y)-cell*.32,cell*.64,cell*.64);}
+  for(const item of gear.items)if(!item.used){
+    const x=center(item.x),y=center(item.y),r=cell*.34;
+    ctx.beginPath();
+    if(item.kind==='trap'){
+      ctx.moveTo(x-r,y-r);ctx.lineTo(x+r,y+r);ctx.moveTo(x+r,y-r);ctx.lineTo(x-r,y+r);
+      ctx.lineWidth=Math.max(1,cell*.20);ctx.strokeStyle='#ba4c27';ctx.stroke();
+    }else if(item.kind==='potion'){
+      ctx.arc(x,y,r,0,TAU);ctx.fillStyle='#3571c1';ctx.fill();
+    }else{
+      ctx.moveTo(x,y-r*1.3);ctx.lineTo(x+r,y);ctx.lineTo(x,y+r*1.3);ctx.lineTo(x-r,y);ctx.closePath();ctx.fillStyle='#9451be';ctx.fill();
+    }
+  }
+  if(!gear.catGone){ctx.fillStyle="#ab2635";ctx.beginPath();ctx.arc(margin+cat.x/TILE*cell,margin+cat.z/TILE*cell,cell*.45,0,TAU);ctx.fill();}
+  drawHouseMark(center(maze.exit.x),center(maze.exit.y),cell,ctx);
+  ctx.save();ctx.translate(margin+mouse.x/TILE*cell,margin+mouse.z/TILE*cell);ctx.rotate(mouse.yaw);
+  ctx.fillStyle='#d96343';ctx.strokeStyle='#fff9df';ctx.lineWidth=cell*.09;ctx.lineJoin='round';
+  ctx.beginPath();ctx.moveTo(0,-cell*.53);ctx.lineTo(cell*.35,cell*.35);ctx.lineTo(0,cell*.22);ctx.lineTo(-cell*.35,cell*.35);ctx.closePath();ctx.fill();ctx.stroke();ctx.restore();
+}
+function showMap() {
+  if(!['play','ready'].includes(game.status))return;
+  if(game.status==='play'&&!syncClock(performance.now()))return;
+  game.mapReturn=game.status;game.status='map';clearInput();updateHud();
+  ui('mapClock').hidden=!game.limit||game.mapReturn!=='play';
+  ui('mapLevel').textContent=pad(game.level);paintMap(ui('largeMap'));
+  ui('mapDialog').showModal();ui('closeMap').focus({preventScroll:true});
+}
+function closeMap() {
+  if(game.status!=='map')return;
+  ui('mapDialog').close();
+  if(game.mapReturn==='play')play();else{game.status='ready';updateHud();}
+}
+function getView() {
+  const s=Math.sin(mouse.yaw),c=Math.cos(mouse.yaw);
+  if(game.view==='first'){
+    const eye=[mouse.x,.64,mouse.z];
+    return [eye,[mouse.x+s,.64+Math.tan(mouse.pitch-.035),mouse.z-c],65];
+  }
+  const ready=game.status==='ready'||(game.status==='map'&&game.mapReturn==='ready');
+  if(ready) {
+    const side=.66,back=1.59;
+    return [[mouse.x-s*back+c*side,1.05,mouse.z+c*back+s*side],[mouse.x+s*.08,.39,mouse.z-c*.08],49];
+  }
+  let distance=0;
+  for(let t=.05;t<=2.72;t+=.055){
+    if(blocked(mouse.x-s*t,mouse.z+c*t,.16))break;
+    distance=t;
+  }
+  const lead=.86*Math.min(1,distance/1.35);
+  const height=1.48+distance*.14+.44*Math.max(0,1.1-distance)-mouse.pitch*.55;
+  return [[mouse.x-s*distance,height,mouse.z+c*distance],[mouse.x+s*lead,.48+mouse.pitch*.20,mouse.z-c*lead],67];
+}
+function render(now) {
+  const time=reducedMotion?0:now/1000;
+  view.begin(...getView());
+  for(const mesh of landscape)view.draw(mesh);
+  for(const c of cheeses)if(!c.eaten){
+    const x=CELL_CENTER(c.x),z=CELL_CENTER(c.y);
+    view.draw(props.shadow,x,.029,z);
+    view.draw(props.cheese,x,.43+.048*Math.sin(time*2+c.x),z,time*.68+c.x*.8);
+  }
+  const open=cheeses.every(c=>c.eaten);
+  view.draw(props.homes[open?1:0],CELL_CENTER(maze.exit.x),0,CELL_CENTER(maze.exit.y));
+  if(open)view.draw(props.marker,CELL_CENTER(maze.exit.x),1.56+.085*Math.sin(time*3),CELL_CENTER(maze.exit.y));
+  for(const point of game.route)view.draw(props.marker,CELL_CENTER(point.x),.064,CELL_CENTER(point.y));
+  for(const p of holes)view.draw(holeMesh,CELL_CENTER(p.x),0,CELL_CENTER(p.y));
+  for(const item of gear.items)if(!item.used){
+    const floor=item.kind==='trap';
+    view.draw(props.items[item.kind],CELL_CENTER(item.x),floor?0:.13+.05*Math.sin(time*3+item.x),CELL_CENTER(item.y),floor?0:time*.8);
+  }
+  if(!gear.catGone)view.draw(catMesh,cat.x,0,cat.z,cat.yaw);
+  else if(gear.burstEnd>game.seconds)view.draw(props.items.bubble,cat.x,1.5-(gear.burstEnd-game.seconds),cat.z);
+  if(!hidden&&game.view==='third')renderMouse(view,props,mouse,motion,time,game.status==='ready');
+  view.end();
+}
+function frame(now) {
+  frameId=requestAnimationFrame(frame);
+  if(document.hidden||game.status==='error')return;
+  const playing=game.status==='play';
+  const interval=view.software?1000/(playing?23:12):1000/(playing?60:22);
+  const duration=Math.max(0,now-lastTick);
+  if(duration+.6<interval)return;
+  lastTick=now;
+  if(playing){
+    if(!syncClock(now))return;
+    paintGear();
+    // Substeps keep collisions stable, including during short frame stalls.
+    let remaining=Math.min(duration/1000,.16);
+    while(remaining>.00001&&game.status==='play'){
+      const dt=Math.min(remaining,.028);updateMotion(dt);if(game.status==='play')chase(dt);remaining-=dt;
+    }
+    if(game.route.length&&game.seconds>=game.routeEnds){game.route=[];mapNext=0;}
+  }
+  if(game.status!=='play'&&game.status!=='ready')return;
+  render(now);
+  if(now>=mapNext){paintMap(ui('minimap'));mapNext=now+80;}
+}
+function turnCamera(dx,dy) {
+  mouse.yaw+=dx*.006;
+  mouse.pitch=clamp(mouse.pitch-dy*.004,-.54,.47);
+  mapNext=0;
+}
+function connectLook() {
+  scene.addEventListener('pointerdown',event=>{
+    if(game.status!=='play'||event.button!==0)return;
+    if(event.pointerType==='mouse'){
+      if(input.altHeld||event.altKey)return;
+      scene.focus({preventScroll:true});
+      if(!document.pointerLockElement&&scene.requestPointerLock){
+        try{
+          const request=scene.requestPointerLock();
+          if(request)request.catch(()=>{});
+        }catch{/* Moving over the canvas still turns the camera. */}
+      }
+      return;
+    }
+    if(input.lookId!==null)return;
+    input.lookId=event.pointerId;input.lookX=event.clientX;input.lookY=event.clientY;
+    scene.setPointerCapture(event.pointerId);scene.focus({preventScroll:true});
+  });
+  scene.addEventListener('pointermove',event=>{
+    if(game.status!=='play'||document.pointerLockElement===scene)return;
+    if(event.pointerType==='mouse'){
+      if(input.altHeld||event.altKey){input.hoverX=null;return;}
+      if(input.lookId!==null)return;
+      if(input.hoverX!==null)turnCamera(event.clientX-input.hoverX,event.clientY-input.hoverY);
+      input.hoverX=event.clientX;input.hoverY=event.clientY;
+      return;
+    }
+    if(input.lookId!==event.pointerId)return;
+    turnCamera(event.clientX-input.lookX,event.clientY-input.lookY);
+    input.lookX=event.clientX;input.lookY=event.clientY;
+  });
+  scene.addEventListener('pointerenter',event=>{
+    if(event.pointerType==='mouse'){input.hoverX=event.clientX;input.hoverY=event.clientY;}
+  });
+  scene.addEventListener('pointerleave',event=>{if(event.pointerType==='mouse')input.hoverX=null;});
+  document.addEventListener('mousemove',event=>{
+    if(game.status==='play'&&!input.altHeld&&!event.altKey&&document.pointerLockElement===scene)turnCamera(event.movementX,event.movementY);
+  });
+  document.addEventListener('pointerlockchange',()=>{
+    input.hoverX=null;
+    if(document.pointerLockElement===scene&&(input.altHeld||game.status!=='play'))document.exitPointerLock();
+  });
+  for(const name of ['pointerup','pointercancel','lostpointercapture'])scene.addEventListener(name,event=>{if(input.lookId===event.pointerId)input.lookId=null;});
+}
+function joystickMove(event) {
+  const bounds=ui('joystick').getBoundingClientRect(),radius=bounds.width*.34;
+  let dx=event.clientX-bounds.left-bounds.width/2,dy=event.clientY-bounds.top-bounds.height/2;
+  const distance=Math.hypot(dx,dy);
+  if(distance>radius){dx*=radius/distance;dy*=radius/distance;}
+  input.joyX=dx/radius;input.joyY=dy/radius;
+  ui('stick').style.transform='translate('+dx+'px,'+dy+'px)';
+}
+ui('joystick').addEventListener('pointerdown',event=>{
+  if(game.status!=='play'||input.joyId!==null)return;
+  event.preventDefault();input.joyId=event.pointerId;ui('joystick').setPointerCapture(event.pointerId);joystickMove(event);
+});
+ui('joystick').addEventListener('pointermove',event=>{if(event.pointerId===input.joyId)joystickMove(event);});
+for(const name of ['pointerup','pointercancel','lostpointercapture'])ui('joystick').addEventListener(name,event=>{
+  if(input.joyId!==event.pointerId)return;
+  input.joyId=null;input.joyX=input.joyY=0;ui('stick').style.transform='';
+});
+ui('difficulty').addEventListener('change',()=>{game.difficulty=ui('difficulty').value;game.level=1;game.levelStartScore=0;loadMaze();});
+ui('timeLimit').addEventListener('change',()=>{
+  game.limit=Number(ui('timeLimit').value)||0;lastSecond=-1;paintClock();
+});
+ui('startBtn').addEventListener('click',play);
+ui('viewBtn').addEventListener('click',toggleView);
+ui('pauseBtn').addEventListener('click',()=>{if(game.status==='play')openMenu('paused');});
+ui('miniButton').addEventListener('click',showMap);ui('closeMap').addEventListener('click',closeMap);
+ui('hintBtn').addEventListener('click',hint);
+ui('fireBtn').addEventListener('click',fireBubble);
+ui('soundBtn').addEventListener('click',()=>{
+  sound=!sound;ui('soundBtn').classList.toggle('muted',!sound);ui('soundBtn').setAttribute('aria-pressed',String(sound));
+  ui('soundBtn').setAttribute('aria-label',sound?'關閉音效':'開啟音效');ui('soundBtn').title=sound?'關閉音效':'開啟音效';tone(600);
+});
+ui('menuAction').addEventListener('click',()=>{
+  ui('menu').close();
+  if(game.status==='won'){game.level++;game.levelStartScore=game.score;loadMaze();}
+  else if(['lost','caught'].includes(game.status))loadMaze(false);
+  play();
+});
+ui('replay').addEventListener('click',()=>{ui('menu').close();loadMaze(false);play();});
+ui('choose').addEventListener('click',()=>{
+  ui('menu').close();game.status='ready';game.level=1;game.levelStartScore=0;
+  loadMaze();ui('startBtn').focus({preventScroll:true});
+});
+ui('mapDialog').addEventListener('cancel',event=>{event.preventDefault();closeMap();});
+ui('menu').addEventListener('cancel',event=>{
+  event.preventDefault();if(game.status==='paused'){ui('menu').close();play();}
+});
+const movementKeys=new Set(['w','a','s','d','q','e','arrowup','arrowdown','arrowleft','arrowright','shift']);
+document.addEventListener('keydown',event=>{
+  if(event.key==='Alt'&&game.status==='play'&&!event.ctrlKey&&!event.metaKey){
+    event.preventDefault();
+    if(!input.altHeld){
+      input.altHeld=true;input.hoverX=null;
+      if(document.pointerLockElement===scene)document.exitPointerLock();
+    }
+    return;
+  }
+  if(event.ctrlKey||event.metaKey||event.altKey||event.target.tagName==='SELECT')return;
+  const key=event.key.toLowerCase();
+  if(game.status==='map'){
+    if((key==='m'||key==='escape')&&!event.repeat){event.preventDefault();closeMap();}
+    return;
+  }
+  if(!['ready','play'].includes(game.status))return;
+  if(!event.repeat&&key==='m'){event.preventDefault();showMap();return;}
+  if(!event.repeat&&key==='v'){event.preventDefault();toggleView();return;}
+  if(game.status!=='play')return;
+  if(movementKeys.has(key)){event.preventDefault();input.keys.add(key);}
+  else if(key==='escape'&&!event.repeat){event.preventDefault();openMenu('paused');}
+  else if(key==='h'&&!event.repeat)hint();
+  else if(key==='f'&&!event.repeat){event.preventDefault();fireBubble();}
+});
+document.addEventListener('keyup',event=>{
+  if(event.key==='Alt'&&input.altHeld){
+    event.preventDefault();input.altHeld=false;input.hoverX=null;
+  }
+  input.keys.delete(event.key.toLowerCase());
+});
+function suspend(){input.altHeld=false;clearInput();if(game.status==='play')openMenu('paused');}
+window.addEventListener('blur',suspend);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)suspend();else lastTick=performance.now();});
+try {
+  view=new GardenRenderer(ui('scene'));scene=view.canvas;props=makeProps(view);connectLook();
+  scene.addEventListener('webglcontextlost',event=>{event.preventDefault();suspend();});
+  scene.addEventListener('webglcontextrestored',()=>{view=new GardenRenderer(scene);props=makeProps(view);landscape=makeLandscape(view,maze);render(performance.now());});
+  loadMaze();render(performance.now());frameId=requestAnimationFrame(frame);
+}catch(error){
+  console.error(error);game.status='error';ui('welcome').hidden=true;
+  ui('menuLabel').textContent='遊戲畫面';ui('menuTitle').textContent='未能啟動迷宮';
+  ui('menuMessage').textContent='請用瀏覽器打開遊戲網址，再重新載入。';
+  for(const id of ['menuAction','replay','choose'])ui(id).hidden=true;
+  ui('menu').showModal();
 }
 
-element('playButton').addEventListener('click',()=>{
- if(status==='ready') {settings.difficulty=element('difficulty').value;level=1;newLevel();}
- if(status==='won') {level++;newLevel();}
- resume();
-});
-element('pauseButton').addEventListener('click',()=>status==='paused'?resume():pause());
-element('cameraButton').addEventListener('click',switchCamera);
-element('hintButton').addEventListener('click',hint);
-element('resetButton').addEventListener('click',()=>{
- status='ready';clearInput();element('setup').classList.remove('hidden');element('resetButton').classList.add('hidden');
- element('panelTitle').textContent='準備好新的探險？';element('panelText').textContent='選擇迷宮大小，開始新的芝士旅程。';
- element('playButton').textContent='開始探險 →';
-});
-element('soundButton').addEventListener('click',()=>{settings.sound=!settings.sound;element('soundButton').textContent=settings.sound?'音效 開':'音效 關';element('soundButton').setAttribute('aria-pressed',String(settings.sound));beep();});
-element('mapButton').addEventListener('click',()=>{
- const collapsed=element('mapCard').classList.toggle('collapsed');element('mapCard').classList.remove('expanded');
- element('mapButton').textContent=collapsed?'+':'−';element('mapButton').setAttribute('aria-label',collapsed?'展開地圖':'收起地圖');element('expandMap').textContent='放大';
-});
-element('expandMap').addEventListener('click',()=>{
- element('mapCard').classList.remove('collapsed');element('mapButton').textContent='−';
- const expanded=element('mapCard').classList.toggle('expanded');element('expandMap').textContent=expanded?'縮小':'放大';
-});
-document.addEventListener('keydown',event=>{
- if(event.ctrlKey||event.metaKey||event.altKey) return;
- if(event.key==='Escape') {if(status==='playing')pause();else if(status==='paused')resume();return;}
- if(status!=='playing') return;
- const pressed=event.key.toLowerCase();
- if(['w','a','s','d','q','e','arrowup','arrowdown','arrowleft','arrowright','shift'].includes(pressed)) {event.preventDefault();input.keys.add(pressed);}
- if(!event.repeat&&pressed==='v') switchCamera();
- if(!event.repeat&&pressed==='h') hint();
-});
-document.addEventListener('keyup',event=>input.keys.delete(event.key.toLowerCase()));
-window.addEventListener('blur',()=>{clearInput();pause();});
-document.addEventListener('visibilitychange',()=>{if(document.hidden){clearInput();pause();}});
-sceneCanvas.addEventListener('pointerdown',event=>{
- if(status!=='playing'||input.drag) return;
- input.drag={id:event.pointerId,x:event.clientX,y:event.clientY};sceneCanvas.setPointerCapture(event.pointerId);
-});
-sceneCanvas.addEventListener('pointermove',event=>{
- if(!input.drag||event.pointerId!==input.drag.id) return;
- player.yaw+=(event.clientX-input.drag.x)*.006;
- player.pitch=Math.max(-.5,Math.min(.5,player.pitch-(event.clientY-input.drag.y)*.004));
- input.drag.x=event.clientX;input.drag.y=event.clientY;
-});
-for(const type of ['pointerup','pointercancel','lostpointercapture']) sceneCanvas.addEventListener(type,event=>{if(input.drag?.id===event.pointerId)input.drag=null;});
-const joystick=element('joystick');
-function moveJoystick(event) {
- const bounds=joystick.getBoundingClientRect(),radius=bounds.width*.34;
- let dx=event.clientX-(bounds.left+bounds.width/2),dy=event.clientY-(bounds.top+bounds.height/2);
- const distance=Math.hypot(dx,dy);
- if(distance>radius) {dx*=radius/distance;dy*=radius/distance;}
- input.joystickX=dx/radius;input.joystickY=dy/radius;
- element('stick').style.transform=`translate(${dx}px,${dy}px)`;
-}
-joystick.addEventListener('pointerdown',event=>{
- if(status!=='playing'||input.joystickPointer!==null)return;
- event.preventDefault();input.joystickPointer=event.pointerId;joystick.setPointerCapture(event.pointerId);moveJoystick(event);
-});
-joystick.addEventListener('pointermove',event=>{if(event.pointerId===input.joystickPointer)moveJoystick(event);});
-for(const type of ['pointerup','pointercancel','lostpointercapture']) joystick.addEventListener(type,event=>{
- if(event.pointerId!==input.joystickPointer)return;
- input.joystickPointer=null;input.joystickX=0;input.joystickY=0;element('stick').style.transform='translate(0,0)';
-});
-function showGraphicsError(message) {
- status='error';clearInput();element('overlay').classList.remove('hidden');
- element('panelTitle').textContent='3D 畫面暫時無法啟動';element('panelText').textContent=message;
- element('setup').classList.add('hidden');element('playButton').classList.add('hidden');element('resetButton').classList.add('hidden');element('panelFine').classList.add('hidden');
-}
-sceneCanvas.addEventListener('webglcontextlost',event=>{event.preventDefault();showGraphicsError('顯示資源已中斷，請重新載入此頁以恢復遊戲。');});
-try {
- gl=sceneCanvas.getContext('webgl',{antialias:true,alpha:false});
- if(!gl) throw new Error('WebGL unavailable');
- renderer=createRenderer(gl);newLevel();requestAnimationFrame(frame);
-} catch(error) {
- console.error(error);
- showGraphicsError('請使用支援 WebGL 的瀏覽器開啟。手機檔案預覽可能無法執行遊戲，請使用網頁網址或能執行 HTML 的瀏覽器。');
-}
+
+})();
 </script>
 </body>
 </html>
